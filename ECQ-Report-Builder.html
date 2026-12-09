@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,19 +32,19 @@
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
       <div class="flex items-center space-x-4">
         <img src="https://logopng-omega.vercel.app/file.png" alt="Elkheta Logo" class="h-12 w-auto object-contain" onerror="this.src='https://placehold.co/140x50?text=Elkheta'">
         <div class="h-8 w-px bg-slate-300 hidden sm:block"></div>
         <div>
           <h1 class="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <span>ECQ Report Builder</span>
-            <span class="text-xs bg-sky-100 text-sky-800 font-medium px-2 py-0.5 rounded-full border border-sky-200">v1.5</span>
+            <span class="text-xs bg-sky-100 text-sky-800 font-medium px-2 py-0.5 rounded-full border border-sky-200">v1.6</span>
           </h1>
           <p class="text-xs text-slate-500">Elkheta Educational Content Quality</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap justify-end">
         <button onclick="openReportsLibrary()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 text-sm">
           <i class="fa-solid fa-folder-open text-sky-600"></i><span>Reports Library</span>
         </button>
@@ -70,25 +69,29 @@
     <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
       
       <!-- Report Type Selector Tabs -->
-      <div class="flex bg-slate-100 p-1.5 rounded-xl">
-        <button type="button" id="tabTeacherBtn" onclick="switchTab('teacher')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-white text-sky-700 shadow-sm">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-100 p-1.5 rounded-xl">
+        <button id="tabTeacherBtn" onclick="switchTab('teacher')" class="py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 bg-white text-sky-700 shadow-sm">
           <i class="fa-solid fa-chalkboard-user"></i>
-          <span>Course Assessment</span>
+          <span class="truncate">Course Assessment</span>
         </button>
-        <button type="button" id="tabMeetingBtn" onclick="switchTab('meeting')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+        <button id="tabMeetingBtn" onclick="switchTab('meeting')" class="py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
           <i class="fa-solid fa-clipboard-check"></i>
-          <span>Quality Report</span>
+          <span class="truncate">Quality Report</span>
         </button>
-        <button type="button" id="tabRevisionBtn" onclick="switchTab('revision')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+        <button id="tabRevisionBtn" onclick="switchTab('revision')" class="py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
           <i class="fa-solid fa-book-open-reader"></i>
-          <span>Revisions Report</span>
+          <span class="truncate">Revisions Report</span>
+        </button>
+        <button id="tabFinalTrackingBtn" onclick="switchTab('final_tracking')" class="py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i class="fa-solid fa-list-check"></i>
+          <span class="truncate">Final Revision Tracking</span>
         </button>
       </div>
 
-      <!-- FORM FIELDS -->
+      <!-- STANDARD FORM FIELDS (Tabs 1, 2, 3) -->
       <form id="reportForm" oninput="updateLivePreview()" class="space-y-5">
         
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div id="standardTopFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div id="reportedByFieldContainer">
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Reported By</label>
             <input type="text" id="reportedBy" dir="auto" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="e.g. Quality Assurance Team">
@@ -209,8 +212,229 @@
             <p class="text-[11px] text-slate-500">Add each revision separately. All added revisions will be included together in one downloaded HTML file.</p>
           </div>
         </div>
-
       </form>
+
+      <!-- FINAL REVISION TRACKING CONTAINER (Tab 4) -->
+      <div id="finalTrackingContainer" class="hidden space-y-6">
+        
+        <!-- 1. Basics: Created By (multi + photo), Report Date, Deadline (Optional) -->
+        <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-check"></i> Report Basics
+            </h3>
+          </div>
+
+          <!-- Created By Multi-Person -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Created By (Multiple Allowed)</label>
+              <button type="button" onclick="addFtCreatedByPerson()" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+                <i class="fa-solid fa-user-plus"></i> Add Person
+              </button>
+            </div>
+            <div id="ftCreatedByList" class="space-y-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Report Date</label>
+              <input type="date" id="ftReportDate" oninput="ftState.reportDate = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Deadline <span class="text-[10px] font-medium normal-case text-slate-400">(Optional)</span></label>
+                <button type="button" onclick="document.getElementById('ftDeadline').value=''; ftState.deadline=''; updateLivePreview();" class="text-[10px] text-slate-400 hover:text-rose-600">Clear</button>
+              </div>
+              <input type="date" id="ftDeadline" oninput="ftState.deadline = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Repeatable Main Sections Editor -->
+        <div class="p-4 bg-white rounded-xl border-2 border-sky-200/80 space-y-5 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 id="ftEditorTitle" class="text-xs font-bold uppercase tracking-wider text-sky-800 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group"></i> Tracking Entry Sections (1 - 5)
+            </h3>
+            <span class="text-[11px] text-slate-400">Fill & click Add to stack entries</span>
+          </div>
+
+          <!-- Section 1: Subject Status -->
+          <div class="p-3.5 bg-sky-50/50 rounded-xl border border-sky-100 space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-800 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+              Subject Status
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+                <input type="text" id="ftEntrySubject" dir="auto" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="e.g. Mathematics - Calculus">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Grade</label>
+                <input type="text" id="ftEntryGrade" dir="auto" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="e.g. Grade 11">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <input type="text" id="ftEntryStatus" list="ftStatusPresets" dir="auto" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="e.g. In Progress, Completed, Under Review...">
+                <datalist id="ftStatusPresets">
+                  <option value="In Progress">
+                  <option value="Completed">
+                  <option value="Under Review">
+                  <option value="Pending">
+                  <option value="Delayed">
+                </datalist>
+              </div>
+            </div>
+
+            <!-- Quality Specialists (Multi + Male/Female Avatar) -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-semibold text-slate-700">Quality Specialist(s)</label>
+                <button type="button" onclick="addFtDraftPerson('specialists')" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> Add Specialist
+                </button>
+              </div>
+              <div id="ftDraftSpecialistsList" class="space-y-2"></div>
+            </div>
+
+            <!-- Teacher's Name (Multi + Male/Female Avatar) -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-semibold text-slate-700">Teacher's Name(s)</label>
+                <button type="button" onclick="addFtDraftPerson('teachers')" class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white border border-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> Add Teacher
+                </button>
+              </div>
+              <div id="ftDraftTeachersList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Content Review (+ Media & Documents) -->
+          <div class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white inline-flex items-center justify-center text-[10px]">2</span>
+              Content Review
+            </h4>
+            <textarea id="ftEntryContentReview" dir="auto" rows="3" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="Write Content Review details..."></textarea>
+            <div id="ftDraftContentReviewMediaBox"></div>
+          </div>
+
+          <!-- Section 3: Shooting -->
+          <div class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white inline-flex items-center justify-center text-[10px]">3</span>
+              Shooting
+            </h4>
+            <textarea id="ftEntryShooting" dir="auto" rows="3" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="Write Shooting status & details..."></textarea>
+          </div>
+
+          <!-- Section 4: Paper Summary -->
+          <div class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white inline-flex items-center justify-center text-[10px]">4</span>
+              Paper Summary
+            </h4>
+            <textarea id="ftEntryPaperSummary" dir="auto" rows="3" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="Write Paper Summary details..."></textarea>
+          </div>
+
+          <!-- Section 5: Ask Teacher Estimated Requests -->
+          <div class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white inline-flex items-center justify-center text-[10px]">5</span>
+              Ask Teacher Estimated Requests
+            </h4>
+            <textarea id="ftEntryAskTeacher" dir="auto" rows="3" oninput="updateLivePreview()" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white" placeholder="Write Ask Teacher Estimated Requests details..."></textarea>
+          </div>
+
+          <!-- Add Entry Button & Queue -->
+          <div class="space-y-3 pt-2">
+            <button id="ftSubmitEntryBtn" type="button" onclick="addFtEntryToQueue()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-plus-circle"></i> Add & Start Another
+            </button>
+            <button id="ftCancelEditBtn" type="button" onclick="cancelFtEntryEdit()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold text-xs">
+              Cancel Editing
+            </button>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Added Tracking Entries</h4>
+              <span id="ftEntriesCount" class="text-xs font-semibold text-indigo-700">0 entries added</span>
+            </div>
+            <div id="ftEntriesQueueList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- 3. MAJOR INSTRUCTIONS (Fixed Section at the End of the Report) -->
+        <div class="p-4 bg-amber-50/50 rounded-xl border-2 border-amber-200 space-y-4">
+          <div class="border-b border-amber-200 pb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-thumbtack text-amber-600"></i> Major Instructions
+            </h3>
+            <p class="text-[11px] text-amber-700 mt-0.5">Fixed section — always visible at the end of the report regardless of top filters.</p>
+          </div>
+
+          <!-- Point 1: Content Final Production Main Instructions (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">1. Content Final Production Main Instructions</label>
+            <textarea id="ftMajMainInstructions" dir="auto" rows="3" oninput="ftState.majorInstructions.mainInstructions = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write main instructions..."></textarea>
+            <div id="ftMajMainInstructionsMediaBox"></div>
+          </div>
+
+          <!-- Point 2: Content Final Production Per Subject (+ Subject Filter + Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-bold text-slate-800">2. Content Final Production Per Subject</label>
+              <button type="button" onclick="addFtPerSubjectItem()" class="text-xs font-semibold text-amber-800 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> Add Subject
+              </button>
+            </div>
+            <div id="ftPerSubjectList" class="space-y-3"></div>
+          </div>
+
+          <!-- Point 3: How To Get Data -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2">
+            <label class="block text-xs font-bold text-slate-800">3. How To Get Data</label>
+            <textarea id="ftMajHowToGetData" dir="auto" rows="3" oninput="ftState.majorInstructions.howToGetData = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write details on how to get data..."></textarea>
+          </div>
+
+          <!-- Point 4: How To Prepare Data (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">4. How To Prepare Data</label>
+            <textarea id="ftMajHowToPrepareData" dir="auto" rows="3" oninput="ftState.majorInstructions.howToPrepareData = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write details on how to prepare data..."></textarea>
+            <div id="ftMajHowToPrepareDataMediaBox"></div>
+          </div>
+
+          <!-- Point 5: How To Organize Data On Drive (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">5. How To Organize Data On Drive</label>
+            <textarea id="ftMajHowToOrganizeDrive" dir="auto" rows="3" oninput="ftState.majorInstructions.howToOrganizeDrive = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write details on how to organize data on Drive..."></textarea>
+            <div id="ftMajHowToOrganizeDriveMediaBox"></div>
+          </div>
+
+          <!-- Point 6: How To Upload Data On System (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">6. How To Upload Data On System</label>
+            <textarea id="ftMajHowToUploadSystem" dir="auto" rows="3" oninput="ftState.majorInstructions.howToUploadSystem = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write details on how to upload data on system..."></textarea>
+            <div id="ftMajHowToUploadSystemMediaBox"></div>
+          </div>
+
+          <!-- Point 7: Final Revision Tracking (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">7. Final Revision Tracking</label>
+            <textarea id="ftMajFinalRevisionTracking" dir="auto" rows="3" oninput="ftState.majorInstructions.finalRevisionTracking = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write Final Revision Tracking details..."></textarea>
+            <div id="ftMajFinalRevisionTrackingMediaBox"></div>
+          </div>
+
+          <!-- Point 8: Final Revision Booklet (+ Media) -->
+          <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">8. Final Revision Booklet</label>
+            <textarea id="ftMajFinalRevisionBooklet" dir="auto" rows="3" oninput="ftState.majorInstructions.finalRevisionBooklet = this.value; updateLivePreview();" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Write Final Revision Booklet details..."></textarea>
+            <div id="ftMajFinalRevisionBookletMediaBox"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- RIGHT PANEL: Live Report Preview -->
@@ -238,7 +462,13 @@
       </div>
       <div class="p-4 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <input id="librarySearch" oninput="renderReportsLibrary()" placeholder="Search subject, teacher, creator..." class="text-sm rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
-        <select id="libraryTypeFilter" onchange="renderReportsLibrary()" class="text-sm rounded-lg border border-slate-300 px-3 py-2.5"><option value="">All Report Types</option><option value="teacher">Course Assessment</option><option value="meeting">Quality Report</option><option value="revision">Revisions Report</option></select>
+        <select id="libraryTypeFilter" onchange="renderReportsLibrary()" class="text-sm rounded-lg border border-slate-300 px-3 py-2.5">
+          <option value="">All Report Types</option>
+          <option value="teacher">Course Assessment</option>
+          <option value="meeting">Quality Report</option>
+          <option value="revision">Revisions Report</option>
+          <option value="final_tracking">Final Revision Tracking</option>
+        </select>
         <input id="librarySubjectFilter" oninput="renderReportsLibrary()" placeholder="Filter by subject" class="text-sm rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
         <input id="libraryGradeFilter" oninput="renderReportsLibrary()" placeholder="Filter by Grade / Year" class="text-sm rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
         <input id="libraryTeacherFilter" oninput="renderReportsLibrary()" placeholder="Filter by Teacher" class="text-sm rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
@@ -250,19 +480,34 @@
     </div>
   </div>
 
-  <!-- Interactive Global Media Modal -->
+  <!-- Interactive Global Media Modal (Open in New Tab + Switch Left / Right) -->
   <div id="mediaModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-800">
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
-        <div class="flex items-center gap-2.5 truncate">
-          <i id="modalIcon" class="fa-solid fa-eye text-sky-400"></i>
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-800">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i id="modalIcon" class="fa-solid fa-eye text-sky-400 shrink-0"></i>
           <span id="modalTitle" class="text-sm font-semibold truncate">Media Preview</span>
+          <span id="modalCounter" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono shrink-0 hidden">1 / 1</span>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-800">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="modalOpenTabBtn" onclick="openCurrentMediaInNewTab()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span class="hidden sm:inline">Open in New Tab</span>
+          </button>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-800">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
       </div>
-      <div id="modalBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950/50 min-h-[300px]">
+      <div id="modalBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950/50 min-h-[320px]"></div>
+      <div id="modalNavFooter" class="px-5 py-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-3">
+        <button type="button" id="modalPrevBtn" onclick="switchMediaModal(-1)" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-chevron-left"></i> Previous
+        </button>
+        <span id="modalNavInfo" class="text-xs text-slate-400 font-medium">Use arrow keys ← → to switch</span>
+        <button type="button" id="modalNextBtn" onclick="switchMediaModal(1)" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-2 transition">
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
     </div>
   </div>
@@ -275,9 +520,78 @@
     let revisionQueue = [];
     let editingRevisionId = null;
     let editingReportId = null;
+
+    // Global media modal context
+    let previewMediaRegistry = {};
+    let activeModalList = [];
+    let activeModalIndex = 0;
+
+    // Final Revision Tracking state
+    let ftState = null;
+    let ftDraft = null;
+    let ftEditingEntryId = null;
+    let ftPreviewFilters = { specialist: '', grade: '', teacher: '', perSubject: '' };
+
     const REPORTS_DB_NAME = 'ECQReportBuilderDB';
     const REPORTS_STORE = 'reports';
     let reportsDbPromise = null;
+
+    const defaultAvatars = {
+      male: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230284c7'/><circle cx='50' cy='36' r='18' fill='%23ffffff'/><path d='M20 86 c0-20 14-32 30-32 s30 12 30 32' fill='%23ffffff'/></svg>",
+      female: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230d9488'/><circle cx='50' cy='37' r='17' fill='%23ffffff'/><path d='M24 88 c0-18 12-28 26-28 s26 10 26 28' fill='%23ffffff'/><path d='M35 38 C35 24 65 24 65 38' stroke='%230d9488' stroke-width='4' fill='none'/></svg>"
+    };
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function createEmptyPerson(preset = 'male') {
+      return { id: uid('person'), name: '', avatarPreset: preset, photoData: null };
+    }
+
+    function createEmptyFtDraft() {
+      return {
+        subject: '',
+        grade: '',
+        statusNote: '',
+        specialists: [createEmptyPerson('male')],
+        teachers: [createEmptyPerson('male')],
+        contentReview: '',
+        contentReviewMedia: [],
+        shooting: '',
+        paperSummary: '',
+        askTeacherRequests: ''
+      };
+    }
+
+    function createEmptyPerSubjectItem() {
+      return { id: uid('sub'), subject: '', instructions: '', media: [] };
+    }
+
+    function createDefaultFtState() {
+      return {
+        createdByList: [createEmptyPerson('male')],
+        reportDate: new Date().toISOString().split('T')[0],
+        deadline: '',
+        entries: [],
+        majorInstructions: {
+          mainInstructions: '',
+          mainInstructionsMedia: [],
+          perSubject: [createEmptyPerSubjectItem()],
+          howToGetData: '',
+          howToPrepareData: '',
+          howToPrepareDataMedia: [],
+          howToOrganizeDrive: '',
+          howToOrganizeDriveMedia: [],
+          howToUploadSystem: '',
+          howToUploadSystemMedia: [],
+          finalRevisionTracking: '',
+          finalRevisionTrackingMedia: [],
+          finalRevisionBooklet: '',
+          finalRevisionBookletMedia: []
+        }
+      };
+    }
 
     function openReportsDB() {
       if (reportsDbPromise) return reportsDbPromise;
@@ -299,14 +613,13 @@
       }));
     }
 
-    const defaultAvatars = {
-      male: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230284c7'/><circle cx='50' cy='36' r='18' fill='%23ffffff'/><path d='M20 86 c0-20 14-32 30-32 s30 12 30 32' fill='%23ffffff'/></svg>",
-      female: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230d9488'/><circle cx='50' cy='37' r='17' fill='%23ffffff'/><path d='M24 88 c0-18 12-28 26-28 s26 10 26 28' fill='%23ffffff'/><path d='M35 38 C35 24 65 24 65 38' stroke='%230d9488' stroke-width='4' fill='none'/></svg>"
-    };
-
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+      ftState = createDefaultFtState();
+      ftDraft = createEmptyFtDraft();
+      renderFinalTrackingEditor();
       updateLivePreview();
+
       const dropzone = document.getElementById('mediaUploadSection');
       if (dropzone) {
         ['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('ring-2','ring-sky-400','rounded-xl'); }));
@@ -317,18 +630,36 @@
 
     function switchTab(type) {
       currentTab = type;
-      const active = "flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-white text-sky-700 shadow-sm";
-      const inactive = "flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900";
-      ['teacher','meeting','revision'].forEach(t => { const b = document.getElementById(t === 'teacher' ? 'tabTeacherBtn' : t === 'meeting' ? 'tabMeetingBtn' : 'tabRevisionBtn'); b.className = t === type ? active : inactive; });
-      document.getElementById('teacherDetailsSection').classList.toggle('hidden', type !== 'teacher');
-      document.getElementById('qualityReportDetailsSection').classList.toggle('hidden', type === 'teacher');
-      document.getElementById('actionRequiredSection').classList.toggle('hidden', type !== 'teacher');
-      document.getElementById('reportedByFieldContainer').classList.toggle('hidden', type !== 'teacher');
-      document.getElementById('reportDescriptionSection').classList.toggle('hidden', type === 'revision');
-      document.getElementById('revisionDetailsSection').classList.toggle('hidden', type !== 'revision');
-      document.getElementById('revisionQueueActions').classList.toggle('hidden', type !== 'revision');
-      const qTitle = document.querySelector('#qualityReportDetailsSection h3');
-      qTitle.innerHTML = type === 'revision' ? '<i class="fa-solid fa-book-open-reader"></i> Revision Report Details' : '<i class="fa-solid fa-clipboard-check"></i> Quality Report Details';
+      const active = "py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 bg-white text-sky-700 shadow-sm";
+      const inactive = "py-2.5 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900";
+      const tabMap = {
+        teacher: 'tabTeacherBtn',
+        meeting: 'tabMeetingBtn',
+        revision: 'tabRevisionBtn',
+        final_tracking: 'tabFinalTrackingBtn'
+      };
+      Object.entries(tabMap).forEach(([t, btnId]) => {
+        const b = document.getElementById(btnId);
+        if (b) b.className = t === type ? active : inactive;
+      });
+
+      const isFt = type === 'final_tracking';
+      document.getElementById('reportForm').classList.toggle('hidden', isFt);
+      document.getElementById('finalTrackingContainer').classList.toggle('hidden', !isFt);
+
+      if (!isFt) {
+        document.getElementById('teacherDetailsSection').classList.toggle('hidden', type !== 'teacher');
+        document.getElementById('qualityReportDetailsSection').classList.toggle('hidden', type === 'teacher');
+        document.getElementById('actionRequiredSection').classList.toggle('hidden', type !== 'teacher');
+        document.getElementById('reportedByFieldContainer').classList.toggle('hidden', type !== 'teacher');
+        document.getElementById('reportDescriptionSection').classList.toggle('hidden', type === 'revision');
+        document.getElementById('revisionDetailsSection').classList.toggle('hidden', type !== 'revision');
+        document.getElementById('revisionQueueActions').classList.toggle('hidden', type !== 'revision');
+        const qTitle = document.querySelector('#qualityReportDetailsSection h3');
+        qTitle.innerHTML = type === 'revision' ? '<i class="fa-solid fa-book-open-reader"></i> Revision Report Details' : '<i class="fa-solid fa-clipboard-check"></i> Quality Report Details';
+      } else {
+        renderFinalTrackingEditor();
+      }
       updateLivePreview();
     }
 
@@ -368,23 +699,29 @@
       event.target.value = '';
     }
 
-    function handleFilesArray(files) {
+    function readFilesAsMediaObjects(files, callback) {
       files.forEach(file => {
         const reader = new FileReader();
         const fileType = determineFileType(file);
         reader.onload = (e) => {
-          mediaFiles.push({
-            id: 'media_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+          callback({
+            id: uid('media'),
             name: file.name,
             size: (file.size / 1024).toFixed(1) + ' KB',
             type: fileType,
             mimeType: file.type,
             dataUrl: e.target.result
           });
-          renderStagedMediaList();
-          updateLivePreview();
         };
         reader.readAsDataURL(file);
+      });
+    }
+
+    function handleFilesArray(files) {
+      readFilesAsMediaObjects(files, (mediaObj) => {
+        mediaFiles.push(mediaObj);
+        renderStagedMediaList();
+        updateLivePreview();
       });
     }
 
@@ -392,8 +729,8 @@
       if (file.type.startsWith('image/')) return 'image';
       if (file.type.startsWith('audio/')) return 'audio';
       if (file.type.startsWith('video/')) return 'video';
-      if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) return 'pdf';
-      if (file.type.includes('html') || file.name.endsWith('.html') || file.name.endsWith('.htm')) return 'html';
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) return 'pdf';
+      if (file.type.includes('html') || file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) return 'html';
       return 'other';
     }
 
@@ -421,8 +758,8 @@
           <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
             <div class="flex items-center gap-2 truncate pr-2">
               <i class="fa-solid ${iconClass}"></i>
-              <span class="font-medium text-slate-700 truncate">${file.name}</span>
-              <span class="text-slate-400">(${file.size})</span>
+              <span class="font-medium text-slate-700 truncate">${escapeHtml(file.name)}</span>
+              <span class="text-slate-400">(${escapeHtml(file.size)})</span>
             </div>
             <button type="button" onclick="removeMedia('${file.id}')" class="text-slate-400 hover:text-red-500 transition px-1">
               <i class="fa-solid fa-trash-can"></i>
@@ -432,21 +769,104 @@
       }).join('');
     }
 
-    function openMediaModal(fileId) {
-      const file = mediaFiles.find(m => m.id === fileId);
+    // ==================== GLOBAL MEDIA MODAL (New Tab + Prev/Next Switch) ====================
+    function openDataUrlInNewTab(dataUrl, mimeType) {
+      try {
+        if (!dataUrl || !dataUrl.startsWith('data:')) {
+          window.open(dataUrl, '_blank', 'noopener');
+          return;
+        }
+        const commaIdx = dataUrl.indexOf(',');
+        const meta = dataUrl.slice(0, commaIdx);
+        const raw = dataUrl.slice(commaIdx + 1);
+        const mimeMatch = meta.match(/:(.*?)(;|$)/);
+        const resolvedMime = mimeType || (mimeMatch ? mimeMatch[1] : 'application/octet-stream');
+        let bytes;
+        if (meta.includes(';base64')) {
+          const binary = atob(raw);
+          bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        } else {
+          const decoded = decodeURIComponent(raw);
+          bytes = new TextEncoder().encode(decoded);
+        }
+        const blob = new Blob([bytes], { type: resolvedMime });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      } catch (err) {
+        console.error('Could not open file in new tab:', err);
+        window.open(dataUrl, '_blank');
+      }
+    }
+
+    function openMediaModal(fileId, listKey) {
+      let list = [];
+      if (listKey && Array.isArray(previewMediaRegistry[listKey])) {
+        list = previewMediaRegistry[listKey];
+      } else {
+        // Fallback search across registry or mediaFiles
+        const foundEntry = Object.values(previewMediaRegistry).find(arr => arr.some(m => m.id === fileId));
+        list = foundEntry || mediaFiles;
+      }
+      const idx = list.findIndex(m => m.id === fileId);
+      if (idx === -1) return;
+
+      activeModalList = list;
+      activeModalIndex = idx;
+      renderMediaModalItem();
+      document.getElementById('mediaModal').classList.remove('hidden');
+    }
+
+    function switchMediaModal(delta) {
+      if (!activeModalList.length) return;
+      const nextIdx = activeModalIndex + delta;
+      if (nextIdx < 0 || nextIdx >= activeModalList.length) return;
+      activeModalIndex = nextIdx;
+      renderMediaModalItem();
+    }
+
+    function openCurrentMediaInNewTab() {
+      const file = activeModalList[activeModalIndex];
+      if (!file) return;
+      openDataUrlInNewTab(file.dataUrl, file.mimeType);
+    }
+
+    function renderMediaModalItem() {
+      const file = activeModalList[activeModalIndex];
       if (!file) return;
 
-      const modal = document.getElementById('mediaModal');
       const modalTitle = document.getElementById('modalTitle');
       const modalIcon = document.getElementById('modalIcon');
       const modalBody = document.getElementById('modalBody');
+      const modalCounter = document.getElementById('modalCounter');
+      const prevBtn = document.getElementById('modalPrevBtn');
+      const nextBtn = document.getElementById('modalNextBtn');
+      const navInfo = document.getElementById('modalNavInfo');
 
       modalTitle.textContent = file.name;
+      modalCounter.textContent = `${activeModalIndex + 1} / ${activeModalList.length}`;
+      modalCounter.classList.toggle('hidden', activeModalList.length <= 1);
+
+      prevBtn.disabled = activeModalIndex <= 0;
+      nextBtn.disabled = activeModalIndex >= activeModalList.length - 1;
+      navInfo.textContent = activeModalList.length > 1
+        ? `Item ${activeModalIndex + 1} of ${activeModalList.length} • Use ← → keys`
+        : 'Single attachment';
+
       modalBody.innerHTML = '';
 
       if (file.type === 'image') {
         modalIcon.className = "fa-solid fa-file-image text-emerald-400";
-        modalBody.innerHTML = `<img src="${file.dataUrl}" alt="${file.name}" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg shadow-lg">`;
+        modalBody.innerHTML = `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" class="max-h-[70vh] w-auto max-w-full object-contain rounded-lg shadow-lg">`;
       } else if (file.type === 'audio') {
         modalIcon.className = "fa-solid fa-file-audio text-amber-400";
         modalBody.innerHTML = `
@@ -454,32 +874,39 @@
             <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
               <i class="fa-solid fa-headphones"></i>
             </div>
-            <p class="text-sm font-bold text-slate-800">${file.name}</p>
+            <p class="text-sm font-bold text-slate-800">${escapeHtml(file.name)}</p>
             <audio controls autoplay class="w-full">
-              <source src="${file.dataUrl}" type="${file.mimeType}">
+              <source src="${file.dataUrl}" type="${escapeHtml(file.mimeType)}">
             </audio>
           </div>
         `;
       } else if (file.type === 'video') {
         modalIcon.className = "fa-solid fa-file-video text-rose-400";
         modalBody.innerHTML = `
-          <video controls autoplay class="max-h-[75vh] w-auto max-w-full rounded-xl shadow-xl bg-black">
-            <source src="${file.dataUrl}" type="${file.mimeType}">
+          <video controls autoplay class="max-h-[70vh] w-auto max-w-full rounded-xl shadow-xl bg-black">
+            <source src="${file.dataUrl}" type="${escapeHtml(file.mimeType)}">
           </video>
         `;
       } else if (file.type === 'pdf') {
         modalIcon.className = "fa-solid fa-file-pdf text-red-400";
         modalBody.innerHTML = `
-          <iframe src="${file.dataUrl}#toolbar=1" class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white"></iframe>
+          <iframe src="${file.dataUrl}#toolbar=1" class="w-full h-[70vh] rounded-xl border border-slate-700 bg-white"></iframe>
         `;
       } else if (file.type === 'html') {
         modalIcon.className = "fa-solid fa-file-code text-sky-400";
         modalBody.innerHTML = `
-          <iframe src="${file.dataUrl}" class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+          <iframe src="${file.dataUrl}" class="w-full h-[70vh] rounded-xl border border-slate-700 bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+        `;
+      } else {
+        modalIcon.className = "fa-solid fa-file text-slate-300";
+        modalBody.innerHTML = `
+          <div class="bg-white p-6 rounded-2xl text-center space-y-3 max-w-sm">
+            <i class="fa-solid fa-file text-4xl text-slate-400"></i>
+            <p class="text-sm font-semibold text-slate-800">${escapeHtml(file.name)}</p>
+            <p class="text-xs text-slate-500">Click "Open in New Tab" above to view or download this file.</p>
+          </div>
         `;
       }
-
-      modal.classList.remove('hidden');
     }
 
     function closeModal() {
@@ -487,13 +914,80 @@
       const modalBody = document.getElementById('modalBody');
       modalBody.innerHTML = '';
       modal.classList.add('hidden');
+      activeModalList = [];
+      activeModalIndex = 0;
     }
 
     document.getElementById('mediaModal').addEventListener('click', (e) => {
       if (e.target.id === 'mediaModal') closeModal();
     });
 
-    // Build the Report HTML with auto-direction detection
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('mediaModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') switchMediaModal(-1);
+      else if (e.key === 'ArrowRight') switchMediaModal(1);
+      else if (e.key === 'Escape') closeModal();
+    });
+
+    // Reusable Media Cards HTML builder
+    function renderMediaCardsHTML(files, listKey, titleLabel = 'Evidence & Attached Media') {
+      if (!files || !files.length) return '';
+      previewMediaRegistry[listKey] = files;
+      return `
+        <div class="mt-4 border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+              <i class="fa-solid fa-paperclip text-sky-600"></i> ${escapeHtml(titleLabel)} (${files.length})
+            </h4>
+            <span class="text-[11px] text-slate-400 italic">Click item to preview / switch</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${files.map(file => {
+              let badgeColor = 'bg-slate-100 text-slate-600';
+              let iconClass = 'fa-file';
+              let typeLabel = 'Document';
+
+              if (file.type === 'image') { badgeColor = 'bg-emerald-100 text-emerald-800'; iconClass = 'fa-image text-emerald-600'; typeLabel = 'Image'; }
+              else if (file.type === 'audio') { badgeColor = 'bg-amber-100 text-amber-800'; iconClass = 'fa-microphone text-amber-600'; typeLabel = 'Voice Note'; }
+              else if (file.type === 'video') { badgeColor = 'bg-rose-100 text-rose-800'; iconClass = 'fa-video text-rose-600'; typeLabel = 'Video'; }
+              else if (file.type === 'pdf') { badgeColor = 'bg-red-100 text-red-800'; iconClass = 'fa-file-pdf text-red-600'; typeLabel = 'PDF Document'; }
+              else if (file.type === 'html') { badgeColor = 'bg-sky-100 text-sky-800'; iconClass = 'fa-code text-sky-600'; typeLabel = 'HTML File'; }
+
+              const thumb = file.type === 'image'
+                ? `<div class="h-24 w-full overflow-hidden bg-slate-100 relative">
+                    <img src="${file.dataUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1.5">
+                      <i class="fa-solid fa-up-right-and-down-left-from-center"></i> View Photo
+                    </div>
+                   </div>`
+                : `<div class="h-20 w-full bg-slate-50 flex flex-col items-center justify-center group-hover:bg-slate-100 transition relative">
+                    <i class="fa-solid ${iconClass} text-2xl mb-1"></i>
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${typeLabel}</span>
+                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1.5 rounded-t-xl">
+                      <i class="fa-solid fa-expand"></i> Preview
+                    </div>
+                   </div>`;
+
+              return `
+                <div onclick="openMediaModal('${file.id}', '${listKey}')" class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md hover:border-sky-300 transition cursor-pointer flex flex-col">
+                  ${thumb}
+                  <div class="p-2.5 flex-1 flex flex-col justify-between border-t border-slate-100">
+                    <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
+                    <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-50 text-[10px]">
+                      <span class="font-medium px-1.5 py-0.5 rounded ${badgeColor}">${typeLabel}</span>
+                      <span class="text-slate-400 font-mono">${escapeHtml(file.size)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TABS 1, 2, 3 REPORT GENERATION ====================
     function generateReportHTMLString(isForDownload = false) {
       const reportedBy = document.getElementById('reportedBy').value || 'QA Team';
       const createdBy = document.getElementById('createdBy').value || 'Department Officer';
@@ -503,16 +997,11 @@
       const teacherName = document.getElementById('teacherName').value || 'Teacher Not Specified';
       const qualitySpecialist = document.getElementById('qualitySpecialist').value.trim();
       const qualityTeacherName = document.getElementById('qualityTeacherName').value.trim();
-      const actionRequired = document.getElementById('actionRequired').value;
-      const reportDescription = currentTab === 'revision' ? (document.getElementById('revisionDetails').value || 'No revision details provided.') : (document.getElementById('reportDescription').value || 'No description provided for this report.');
+      const actionRequired = document.getElementById('actionRequired').value;      const reportDescription = currentTab === 'revision' ? (document.getElementById('revisionDetails').value || 'No revision details provided.') : (document.getElementById('reportDescription').value || 'No description provided for this report.');
 
       const avatarSrc = teacherPhotoData || defaultAvatars[currentAvatarPreset];
 
-      // OPTIONAL QUALITY REPORT DETAILS BLOCK
-      // Each field is displayed only when it contains a value.
-      // The whole section is hidden when both fields are empty.
       let qualityReportDetailsBlock = '';
-
       if ((currentTab === 'meeting' || currentTab === 'revision') && (qualitySpecialist || qualityTeacherName)) {
         qualityReportDetailsBlock = `
           <div class="mb-6 p-4 bg-purple-50 rounded-xl border border-purple-100">
@@ -520,27 +1009,17 @@
               <i class="fa-solid fa-clipboard-check"></i>
               ${currentTab === 'revision' ? 'Revision Report Details' : 'Quality Report Details'}
             </h4>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               ${qualitySpecialist ? `
                 <div>
-                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">
-                    Quality Specialist
-                  </span>
-                  <span dir="auto" class="text-sm font-semibold text-slate-800">
-                    ${escapeHtml(qualitySpecialist)}
-                  </span>
+                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">Quality Specialist</span>
+                  <span dir="auto" class="text-sm font-semibold text-slate-800">${escapeHtml(qualitySpecialist)}</span>
                 </div>
               ` : ''}
-
               ${qualityTeacherName ? `
                 <div>
-                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">
-                    Teacher's Name
-                  </span>
-                  <span dir="auto" class="text-sm font-semibold text-slate-800">
-                    ${escapeHtml(qualityTeacherName)}
-                  </span>
+                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">Teacher's Name</span>
+                  <span dir="auto" class="text-sm font-semibold text-slate-800">${escapeHtml(qualityTeacherName)}</span>
                 </div>
               ` : ''}
             </div>
@@ -548,80 +1027,10 @@
         `;
       }
 
-      // Media Section with Interactive Hover and Modal Preview
-      let mediaPreviewHTML = '';
-      if (mediaFiles.length > 0) {
-        mediaPreviewHTML = `
-          <div class="mt-8 border-t border-slate-200 pt-6">
-            <div class="flex items-center justify-between mb-4">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                <i class="fa-solid fa-paperclip text-sky-600"></i> Evidence & Attached Media (${mediaFiles.length})
-              </h4>
-              <span class="text-[11px] text-slate-400 italic">Click on any item for interactive preview</span>
-            </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              ${mediaFiles.map(file => {
-                let badgeColor = 'bg-slate-100 text-slate-600';
-                let iconClass = 'fa-file';
-                let typeLabel = 'Document';
+      const mediaPreviewHTML = mediaFiles.length > 0
+        ? `<div class="mt-8">${renderMediaCardsHTML(mediaFiles, 'main_media', 'Evidence & Attached Media')}</div>`
+        : '';
 
-                if (file.type === 'image') {
-                  badgeColor = 'bg-emerald-100 text-emerald-800';
-                  iconClass = 'fa-image text-emerald-600';
-                  typeLabel = 'Image';
-                } else if (file.type === 'audio') {
-                  badgeColor = 'bg-amber-100 text-amber-800';
-                  iconClass = 'fa-microphone text-amber-600';
-                  typeLabel = 'Voice Note';
-                } else if (file.type === 'video') {
-                  badgeColor = 'bg-rose-100 text-rose-800';
-                  iconClass = 'fa-video text-rose-600';
-                  typeLabel = 'Video';
-                } else if (file.type === 'pdf') {
-                  badgeColor = 'bg-red-100 text-red-800';
-                  iconClass = 'fa-file-pdf text-red-600';
-                  typeLabel = 'PDF Document';
-                } else if (file.type === 'html') {
-                  badgeColor = 'bg-sky-100 text-sky-800';
-                  iconClass = 'fa-code text-sky-600';
-                  typeLabel = 'HTML File';
-                }
-
-                const thumb = file.type === 'image' 
-                  ? `<div class="h-28 w-full overflow-hidden bg-slate-100 relative">
-                      <img src="${file.dataUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                      <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1.5">
-                        <i class="fa-solid fa-up-right-and-down-left-from-center"></i> View Photo
-                      </div>
-                     </div>`
-                  : `<div class="h-24 w-full bg-slate-50 flex flex-col items-center justify-center group-hover:bg-slate-100 transition relative">
-                      <i class="fa-solid ${iconClass} text-2xl mb-1"></i>
-                      <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${typeLabel}</span>
-                      <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1.5 rounded-t-xl">
-                        <i class="fa-solid fa-expand"></i> Interactive Preview
-                      </div>
-                     </div>`;
-
-                return `
-                  <div onclick="openMediaModal('${file.id}')" class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md hover:border-sky-300 transition cursor-pointer flex flex-col">
-                    ${thumb}
-                    <div class="p-2.5 flex-1 flex flex-col justify-between border-t border-slate-100">
-                      <p class="text-xs font-semibold text-slate-800 truncate" title="${file.name}">${file.name}</p>
-                      <div class="flex items-center justify-between mt-2 pt-1 border-t border-slate-50 text-[10px]">
-                        <span class="font-medium px-1.5 py-0.5 rounded ${badgeColor}">${typeLabel}</span>
-                        <span class="text-slate-400 font-mono">${file.size}</span>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // Action Required Block
       let actionRequiredBlock = '';
       if (currentTab === 'teacher' && actionRequired && actionRequired.trim() !== '') {
         actionRequiredBlock = `
@@ -634,7 +1043,6 @@
         `;
       }
 
-      // Teacher Identity Block
       let teacherIdentityBlock = '';
       if (currentTab === 'teacher') {
         teacherIdentityBlock = `
@@ -649,10 +1057,8 @@
         `;
       }
 
-      // Full HTML Report Layout
       return `
         <div class="p-6 sm:p-8 bg-white font-sans text-slate-800">
-          <!-- Report Header -->
           <div class="flex items-start justify-between border-b border-slate-200 pb-5 mb-6">
             <div class="flex items-center gap-3">
               <img src="https://logopng-omega.vercel.app/file.png" alt="Logo" class="h-11 w-auto object-contain" onerror="this.src='https://placehold.co/120x40?text=Elkheta'">
@@ -670,7 +1076,6 @@
             </div>
           </div>
 
-          <!-- Metadata Badges -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 text-xs mb-6">
             ${currentTab === 'teacher' ? `
             <div>
@@ -692,13 +1097,9 @@
             </div>
           </div>
 
-          <!-- Teacher profile -->
           ${teacherIdentityBlock}
-
-          <!-- Optional Quality Report Details -->
           ${qualityReportDetailsBlock}
 
-          <!-- Description Section -->
           <div class="space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${currentTab === 'revision' ? 'Revision Details' : 'Report Description'}</h4>
             <div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/60 p-4 rounded-xl border border-slate-100 shadow-inner">
@@ -706,13 +1107,9 @@
             </div>
           </div>
 
-          <!-- Action Required Section -->
           ${actionRequiredBlock}
-
-          <!-- Media Section -->
           ${mediaPreviewHTML}
 
-          <!-- Footer Signature -->
           <div class="mt-12 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>Generated securely by ECQ Report Builder</span>
             <span>Elkheta Educational Content Quality</span>
@@ -722,14 +1119,21 @@
     }
 
     function updateLivePreview() {
+      previewMediaRegistry = {};
       const container = document.getElementById('reportPreviewContainer');
-      if (currentTab === 'revision') container.innerHTML = revisionCollectionPreviewHTML(getAllRevisionEntries(true)) || generateReportHTMLString(false);
-      else container.innerHTML = generateReportHTMLString(false);
+      if (currentTab === 'final_tracking') {
+        container.innerHTML = generateFinalTrackingReportHTML(false);
+        applyFtPreviewDomFilters();
+      } else if (currentTab === 'revision') {
+        container.innerHTML = revisionCollectionPreviewHTML(getAllRevisionEntries(true)) || generateReportHTMLString(false);
+      } else {
+        container.innerHTML = generateReportHTMLString(false);
+      }
     }
 
     function escapeHtml(text) {
-      if (!text) return '';
-      return text
+      if (text === null || text === undefined) return '';
+      return String(text)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -737,12 +1141,14 @@
         .replace(/'/g, "&#039;");
     }
 
+    function safeJsonForScript(obj) {
+      return JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
+    }
 
-
-
+    // ==================== REVISIONS REPORT (Tab 3) ====================
     function getRevisionEntryFromForm() {
       const value = id => document.getElementById(id)?.value?.trim() || '';
-      return { id:'revision_'+Date.now()+'_'+Math.random().toString(36).slice(2,8), createdBy:value('createdBy'), reportDate:value('reportDate')||new Date().toISOString().split('T')[0], grade:value('grade'), subject:value('subject'), qualitySpecialist:value('qualitySpecialist'), qualityTeacherName:value('qualityTeacherName'), revisionDetails:value('revisionDetails'), mediaFiles:JSON.parse(JSON.stringify(mediaFiles)) };
+      return { id:uid('revision'), createdBy:value('createdBy'), reportDate:value('reportDate')||new Date().toISOString().split('T')[0], grade:value('grade'), subject:value('subject'), qualitySpecialist:value('qualitySpecialist'), qualityTeacherName:value('qualityTeacherName'), revisionDetails:value('revisionDetails'), mediaFiles:JSON.parse(JSON.stringify(mediaFiles)) };
     }
     function revisionEntryHasContent(r) { return !!(r.subject||r.grade||r.revisionDetails||r.mediaFiles?.length); }
     function addRevisionToBatch() {
@@ -784,10 +1190,7 @@
       updateLivePreview();
       document.getElementById('revisionDetailsSection').scrollIntoView({behavior:'smooth',block:'center'});
     }
-    function cancelRevisionEdit() {
-      clearRevisionEditor();
-      updateLivePreview();
-    }
+    function cancelRevisionEdit() { clearRevisionEditor(); updateLivePreview(); }
     function removeRevisionFromBatch(id){
       revisionQueue=revisionQueue.filter(r=>r.id!==id);
       if(editingRevisionId===id)clearRevisionEditor();
@@ -803,22 +1206,832 @@
     function revisionCollectionPreviewHTML(entries){
       if(!entries.length)return '';
       return `<div class="p-6 sm:p-8 bg-white font-sans text-slate-800"><div class="flex items-center justify-between border-b border-slate-200 pb-5 mb-6"><div class="flex items-center gap-3"><img src="https://logopng-omega.vercel.app/file.png" alt="Elkheta Logo" class="h-11 w-auto object-contain"><div><span class="text-xs font-bold uppercase tracking-wider text-sky-600 block">Elkheta Educational Content Quality</span><h1 class="text-xl font-extrabold text-slate-900">Revisions Reports Collection</h1></div></div><span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">${entries.length} Revision(s)</span></div>
-      ${entries.map((r,i)=>`<section class="revision-entry mb-6 border border-slate-200 rounded-xl overflow-hidden" data-subject="${escapeHtml(r.subject||'')}" data-grade="${escapeHtml(r.grade||'')}" data-teacher="${escapeHtml(r.qualityTeacherName||'')}"><div class="bg-emerald-50 border-b border-emerald-100 px-4 py-3 flex items-center justify-between gap-3"><h2 class="font-bold text-emerald-900 text-sm">Revision ${i+1}: ${escapeHtml(r.subject||'Subject not specified')}</h2><span class="text-xs text-emerald-700">${escapeHtml(r.reportDate||'')}</span></div><div class="p-4"><div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs mb-4">${[['Created By',r.createdBy],['Grade / Year',r.grade],['Subject',r.subject],['Quality Specialist',r.qualitySpecialist],["Teacher's Name",r.qualityTeacherName]].filter(x=>x[1]).map(x=>`<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-1">${x[0]}</span><span class="font-semibold text-slate-700">${escapeHtml(x[1])}</span></div>`).join('')}</div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Revision Details</h3><div class="text-sm leading-relaxed whitespace-pre-wrap bg-slate-50 p-4 rounded-lg border border-slate-100">${escapeHtml(r.revisionDetails||'No revision details provided.')}</div>${(r.mediaFiles||[]).length?`<div class="mt-4"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Attachments (${r.mediaFiles.length})</h3><div class="grid grid-cols-2 md:grid-cols-3 gap-3">${r.mediaFiles.map(f=>`<button type="button" onclick="openMediaModal('${f.id}')" class="text-left border border-slate-200 rounded-lg p-3 hover:border-emerald-300 hover:shadow-sm"><div class="text-2xl text-emerald-600 mb-2"><i class="fa-solid ${f.type==='image'?'fa-image':f.type==='video'?'fa-file-video':f.type==='audio'?'fa-file-audio':f.type==='pdf'?'fa-file-pdf':'fa-file'}"></i></div><div class="text-xs font-semibold text-slate-700 break-words">${escapeHtml(f.name)}</div><div class="text-[10px] text-slate-400 mt-1">${escapeHtml(f.size||'')}</div></button>`).join('')}</div></div>`:''}</div></section>`).join('')}
+      ${entries.map((r,i)=>{
+        const listKey = 'rev_' + i;
+        if (r.mediaFiles && r.mediaFiles.length) previewMediaRegistry[listKey] = r.mediaFiles;
+        return `<section class="revision-entry mb-6 border border-slate-200 rounded-xl overflow-hidden" data-subject="${escapeHtml(r.subject||'')}" data-grade="${escapeHtml(r.grade||'')}" data-teacher="${escapeHtml(r.qualityTeacherName||'')}"><div class="bg-emerald-50 border-b border-emerald-100 px-4 py-3 flex items-center justify-between gap-3"><h2 class="font-bold text-emerald-900 text-sm">Revision ${i+1}: ${escapeHtml(r.subject||'Subject not specified')}</h2><span class="text-xs text-emerald-700">${escapeHtml(r.reportDate||'')}</span></div><div class="p-4"><div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs mb-4">${[['Created By',r.createdBy],['Grade / Year',r.grade],['Subject',r.subject],['Quality Specialist',r.qualitySpecialist],["Teacher's Name",r.qualityTeacherName]].filter(x=>x[1]).map(x=>`<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-1">${x[0]}</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(x[1])}</span></div>`).join('')}</div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Revision Details</h3><div dir="auto" class="text-sm leading-relaxed whitespace-pre-wrap bg-slate-50 p-4 rounded-lg border border-slate-100">${escapeHtml(r.revisionDetails||'No revision details provided.')}</div>${(r.mediaFiles||[]).length?renderMediaCardsHTML(r.mediaFiles, listKey, 'Attachments'):''}</div></section>`;
+      }).join('')}
       <div class="mt-10 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400"><span>Generated securely by ECQ Report Builder</span><span>Elkheta Educational Content Quality</span></div></div>`;
     }
 
+    // ==================== FINAL REVISION TRACKING (Tab 4) ====================
+    function renderFinalTrackingEditor() {
+      if (!ftState) ftState = createDefaultFtState();
+      if (!ftDraft) ftDraft = createEmptyFtDraft();
+
+      document.getElementById('ftReportDate').value = ftState.reportDate || '';
+      document.getElementById('ftDeadline').value = ftState.deadline || '';
+
+      renderFtCreatedByList();
+      renderFtDraftFields();
+      renderFtEntriesQueue();
+      renderFtMajorInstructionsFields();
+    }
+
+    function renderFtPersonListHTML(list, listType, onAddFnName) {
+      return list.map((p, idx) => {
+        const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
+        return `
+          <div class="flex flex-wrap items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm">
+            <img src="${avatarSrc}" class="w-9 h-9 rounded-full object-cover border border-slate-300 shrink-0" alt="Avatar">
+            <input type="text" dir="auto" value="${escapeHtml(p.name)}"
+              oninput="updateFtPersonName('${listType}', '${p.id}', this.value)"
+              placeholder="Enter full name..."
+              class="flex-1 min-w-[140px] text-sm rounded-lg border-slate-300 border px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <div class="flex items-center gap-1">
+              <label class="cursor-pointer px-2 py-1.5 rounded-lg border border-slate-300 hover:border-indigo-400 text-[11px] font-semibold text-slate-700 bg-slate-50 flex items-center gap-1" title="Upload photo">
+                <i class="fa-solid fa-camera text-indigo-600"></i>
+                <span class="hidden sm:inline">Photo</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleFtPersonPhotoUpload(event, '${listType}', '${p.id}')">
+              </label>
+              <button type="button" onclick="setFtPersonAvatar('${listType}', '${p.id}', 'male')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'male' ? 'border-sky-400 bg-sky-100 text-sky-800' : 'border-slate-300 bg-white text-slate-600'}" title="Male Avatar">
+                <i class="fa-solid fa-user-tie"></i><span class="hidden sm:inline">M</span>
+              </button>
+              <button type="button" onclick="setFtPersonAvatar('${listType}', '${p.id}', 'female')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'female' ? 'border-teal-400 bg-teal-100 text-teal-800' : 'border-slate-300 bg-white text-slate-600'}" title="Female Avatar">
+                <i class="fa-solid fa-user"></i><span class="hidden sm:inline">F</span>
+              </button>
+              ${list.length > 1 ? `
+                <button type="button" onclick="removeFtPerson('${listType}', '${p.id}')" class="px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 text-xs" title="Remove">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getFtPersonListByType(listType) {
+      if (listType === 'createdBy') return ftState.createdByList;
+      if (listType === 'specialists') return ftDraft.specialists;
+      if (listType === 'teachers') return ftDraft.teachers;
+      return [];
+    }
+
+    function renderFtCreatedByList() {
+      const box = document.getElementById('ftCreatedByList');
+      if (box) box.innerHTML = renderFtPersonListHTML(ftState.createdByList, 'createdBy');
+    }
+
+    function addFtCreatedByPerson() {
+      ftState.createdByList.push(createEmptyPerson('male'));
+      renderFtCreatedByList();
+      updateLivePreview();
+    }
+
+    function addFtDraftPerson(listType) {
+      if (listType === 'specialists') ftDraft.specialists.push(createEmptyPerson('male'));
+      if (listType === 'teachers') ftDraft.teachers.push(createEmptyPerson('male'));
+      renderFtDraftPersonLists();
+      updateLivePreview();
+    }
+
+    function renderFtDraftPersonLists() {
+      const sBox = document.getElementById('ftDraftSpecialistsList');
+      const tBox = document.getElementById('ftDraftTeachersList');
+      if (sBox) sBox.innerHTML = renderFtPersonListHTML(ftDraft.specialists, 'specialists');
+      if (tBox) tBox.innerHTML = renderFtPersonListHTML(ftDraft.teachers, 'teachers');
+    }
+
+    function updateFtPersonName(listType, personId, val) {
+      const list = getFtPersonListByType(listType);
+      const p = list.find(x => x.id === personId);
+      if (p) { p.name = val; updateLivePreview(); }
+    }
+
+    function setFtPersonAvatar(listType, personId, preset) {
+      const list = getFtPersonListByType(listType);
+      const p = list.find(x => x.id === personId);
+      if (p) {
+        p.avatarPreset = preset;
+        p.photoData = null;
+        if (listType === 'createdBy') renderFtCreatedByList();
+        else renderFtDraftPersonLists();
+        updateLivePreview();
+      }
+    }
+
+    function handleFtPersonPhotoUpload(event, listType, personId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const list = getFtPersonListByType(listType);
+        const p = list.find(x => x.id === personId);
+        if (p) {
+          p.photoData = e.target.result;
+          if (listType === 'createdBy') renderFtCreatedByList();
+          else renderFtDraftPersonLists();
+          updateLivePreview();
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeFtPerson(listType, personId) {
+      if (listType === 'createdBy') {
+        ftState.createdByList = ftState.createdByList.filter(x => x.id !== personId);
+        if (!ftState.createdByList.length) ftState.createdByList.push(createEmptyPerson('male'));
+        renderFtCreatedByList();
+      } else if (listType === 'specialists') {
+        ftDraft.specialists = ftDraft.specialists.filter(x => x.id !== personId);
+        if (!ftDraft.specialists.length) ftDraft.specialists.push(createEmptyPerson('male'));
+        renderFtDraftPersonLists();
+      } else if (listType === 'teachers') {
+        ftDraft.teachers = ftDraft.teachers.filter(x => x.id !== personId);
+        if (!ftDraft.teachers.length) ftDraft.teachers.push(createEmptyPerson('male'));
+        renderFtDraftPersonLists();
+      }
+      updateLivePreview();
+    }
+
+    // Reusable Media Upload Box for Final Revision Tracking
+    function renderFtMediaUploaderHTML(zoneKey, files, extraArg = '') {
+      const stagedHTML = (files || []).map(file => {
+        let iconClass = 'fa-file text-slate-400';
+        if (file.type === 'image') iconClass = 'fa-file-image text-emerald-500';
+        if (file.type === 'audio') iconClass = 'fa-file-audio text-amber-500';
+        if (file.type === 'video') iconClass = 'fa-file-video text-rose-500';
+        if (file.type === 'pdf') iconClass = 'fa-file-pdf text-red-500';
+        if (file.type === 'html') iconClass = 'fa-file-code text-sky-500';
+        return `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2 truncate pr-2">
+              <i class="fa-solid ${iconClass}"></i>
+              <span class="font-medium text-slate-700 truncate">${escapeHtml(file.name)}</span>
+              <span class="text-slate-400">(${escapeHtml(file.size)})</span>
+            </div>
+            <button type="button" onclick="removeFtMedia('${zoneKey}', '${file.id}', '${extraArg}')" class="text-slate-400 hover:text-red-500 transition px-1">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-2">
+          <div ondragover="event.preventDefault(); this.classList.add('ring-2','ring-sky-400')"
+               ondragleave="this.classList.remove('ring-2','ring-sky-400')"
+               ondrop="event.preventDefault(); this.classList.remove('ring-2','ring-sky-400'); handleFtMediaFiles(Array.from(event.dataTransfer.files || []), '${zoneKey}', '${extraArg}')"
+               class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50/60 hover:bg-slate-50 transition cursor-pointer relative">
+            <input type="file" multiple accept="image/*,audio/*,video/*,application/pdf,.html,.htm"
+                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                   onchange="handleFtMediaFiles(Array.from(this.files || []), '${zoneKey}', '${extraArg}'); this.value='';">
+            <div class="flex items-center justify-center gap-2 text-xs text-slate-600 font-semibold">
+              <i class="fa-solid fa-photo-film text-sky-600"></i>
+              <span>Click or Drop Media & Documents</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Images, Audio, Video, PDF, HTML</p>
+          </div>
+          ${stagedHTML ? `<div class="space-y-1.5">${stagedHTML}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function getFtMediaTargetArray(zoneKey, extraArg) {
+      if (zoneKey === 'contentReview') return ftDraft.contentReviewMedia;
+      if (zoneKey === 'perSubject') {
+        const item = ftState.majorInstructions.perSubject.find(x => x.id === extraArg);
+        return item ? item.media : null;
+      }
+      if (ftState.majorInstructions && Array.isArray(ftState.majorInstructions[zoneKey])) {
+        return ftState.majorInstructions[zoneKey];
+      }
+      return null;
+    }
+
+    function setFtMediaTargetArray(zoneKey, extraArg, nextArr) {
+      if (zoneKey === 'contentReview') ftDraft.contentReviewMedia = nextArr;
+      else if (zoneKey === 'perSubject') {
+        const item = ftState.majorInstructions.perSubject.find(x => x.id === extraArg);
+        if (item) item.media = nextArr;
+      } else if (ftState.majorInstructions && Array.isArray(ftState.majorInstructions[zoneKey])) {
+        ftState.majorInstructions[zoneKey] = nextArr;
+      }
+    }
+
+    function handleFtMediaFiles(files, zoneKey, extraArg = '') {
+      if (!files || !files.length) return;
+      readFilesAsMediaObjects(files, (mediaObj) => {
+        const target = getFtMediaTargetArray(zoneKey, extraArg);
+        if (target) {
+          target.push(mediaObj);
+          refreshFtMediaZoneUI(zoneKey, extraArg);
+          updateLivePreview();
+        }
+      });
+    }
+
+    function removeFtMedia(zoneKey, fileId, extraArg = '') {
+      const target = getFtMediaTargetArray(zoneKey, extraArg);
+      if (!target) return;
+      setFtMediaTargetArray(zoneKey, extraArg, target.filter(m => m.id !== fileId));
+      refreshFtMediaZoneUI(zoneKey, extraArg);
+      updateLivePreview();
+    }
+
+    function refreshFtMediaZoneUI(zoneKey, extraArg = '') {
+      if (zoneKey === 'contentReview') {
+        const box = document.getElementById('ftDraftContentReviewMediaBox');
+        if (box) box.innerHTML = renderFtMediaUploaderHTML('contentReview', ftDraft.contentReviewMedia);
+      } else if (zoneKey === 'perSubject') {
+        renderFtPerSubjectList();
+      } else {
+        const boxMap = {
+          mainInstructionsMedia: 'ftMajMainInstructionsMediaBox',
+          howToPrepareDataMedia: 'ftMajHowToPrepareDataMediaBox',
+          howToOrganizeDriveMedia: 'ftMajHowToOrganizeDriveMediaBox',
+          howToUploadSystemMedia: 'ftMajHowToUploadSystemMediaBox',
+          finalRevisionTrackingMedia: 'ftMajFinalRevisionTrackingMediaBox',
+          finalRevisionBookletMedia: 'ftMajFinalRevisionBookletMediaBox'
+        };
+        const box = document.getElementById(boxMap[zoneKey]);
+        if (box) box.innerHTML = renderFtMediaUploaderHTML(zoneKey, ftState.majorInstructions[zoneKey]);
+      }
+    }
+
+    function syncFtDraftFromInputs() {
+      if (!ftDraft) return;
+      ftDraft.subject = document.getElementById('ftEntrySubject')?.value || '';
+      ftDraft.grade = document.getElementById('ftEntryGrade')?.value || '';
+      ftDraft.statusNote = document.getElementById('ftEntryStatus')?.value || '';
+      ftDraft.contentReview = document.getElementById('ftEntryContentReview')?.value || '';
+      ftDraft.shooting = document.getElementById('ftEntryShooting')?.value || '';
+      ftDraft.paperSummary = document.getElementById('ftEntryPaperSummary')?.value || '';
+      ftDraft.askTeacherRequests = document.getElementById('ftEntryAskTeacher')?.value || '';
+    }
+
+    function renderFtDraftFields() {
+      document.getElementById('ftEntrySubject').value = ftDraft.subject || '';
+      document.getElementById('ftEntryGrade').value = ftDraft.grade || '';
+      document.getElementById('ftEntryStatus').value = ftDraft.statusNote || '';
+      document.getElementById('ftEntryContentReview').value = ftDraft.contentReview || '';
+      document.getElementById('ftEntryShooting').value = ftDraft.shooting || '';
+      document.getElementById('ftEntryPaperSummary').value = ftDraft.paperSummary || '';
+      document.getElementById('ftEntryAskTeacher').value = ftDraft.askTeacherRequests || '';
+      renderFtDraftPersonLists();
+      document.getElementById('ftDraftContentReviewMediaBox').innerHTML = renderFtMediaUploaderHTML('contentReview', ftDraft.contentReviewMedia);
+    }
+
+    function ftEntryHasContent(e) {
+      if (!e) return false;
+      const hasPerson = arr => (arr || []).some(p => (p.name || '').trim() !== '');
+      return !!(
+        (e.subject || '').trim() ||
+        (e.grade || '').trim() ||
+        (e.statusNote || '').trim() ||
+        hasPerson(e.specialists) ||
+        hasPerson(e.teachers) ||
+        (e.contentReview || '').trim() ||
+        (e.contentReviewMedia && e.contentReviewMedia.length) ||
+        (e.shooting || '').trim() ||
+        (e.paperSummary || '').trim() ||
+        (e.askTeacherRequests || '').trim()
+      );
+    }
+
+    function addFtEntryToQueue() {
+      syncFtDraftFromInputs();
+      if (!ftEntryHasContent(ftDraft)) {
+        alert('Please fill in at least one detail in the Tracking Entry sections before adding.');
+        return;
+      }
+      const entryCopy = JSON.parse(JSON.stringify(ftDraft));
+      if (ftEditingEntryId) {
+        entryCopy.id = ftEditingEntryId;
+        const idx = ftState.entries.findIndex(x => x.id === ftEditingEntryId);
+        if (idx >= 0) ftState.entries[idx] = entryCopy;
+      } else {
+        entryCopy.id = uid('ft_entry');
+        ftState.entries.push(entryCopy);
+      }
+      clearFtDraftEditor();
+      renderFtEntriesQueue();
+      updateLivePreview();
+    }
+
+    function clearFtDraftEditor() {
+      ftDraft = createEmptyFtDraft();
+      ftEditingEntryId = null;
+      document.getElementById('ftSubmitEntryBtn').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add & Start Another';
+      document.getElementById('ftCancelEditBtn').classList.add('hidden');
+      document.getElementById('ftEditorTitle').innerHTML = '<i class="fa-solid fa-layer-group"></i> Tracking Entry Sections (1 - 5)';
+      renderFtDraftFields();
+    }
+
+    function editFtEntry(entryId) {
+      const entry = ftState.entries.find(x => x.id === entryId);
+      if (!entry) return;
+      ftEditingEntryId = entryId;
+      ftDraft = JSON.parse(JSON.stringify(entry));
+      if (!ftDraft.specialists || !ftDraft.specialists.length) ftDraft.specialists = [createEmptyPerson('male')];
+      if (!ftDraft.teachers || !ftDraft.teachers.length) ftDraft.teachers = [createEmptyPerson('male')];
+      if (!ftDraft.contentReviewMedia) ftDraft.contentReviewMedia = [];
+      renderFtDraftFields();
+      document.getElementById('ftSubmitEntryBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes to Entry';
+      document.getElementById('ftCancelEditBtn').classList.remove('hidden');
+      document.getElementById('ftEditorTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Editing Tracking Entry';
+      renderFtEntriesQueue();
+      updateLivePreview();
+      document.getElementById('ftEditorTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelFtEntryEdit() {
+      clearFtDraftEditor();
+      renderFtEntriesQueue();
+      updateLivePreview();
+    }
+
+    function removeFtEntry(entryId) {
+      ftState.entries = ftState.entries.filter(x => x.id !== entryId);
+      if (ftEditingEntryId === entryId) clearFtDraftEditor();
+      renderFtEntriesQueue();
+      updateLivePreview();
+    }
+
+    function renderFtEntriesQueue() {
+      const list = document.getElementById('ftEntriesQueueList');
+      const count = document.getElementById('ftEntriesCount');
+      if (!list || !count) return;
+      count.textContent = `${ftState.entries.length} entr${ftState.entries.length === 1 ? 'y' : 'ies'} added`;
+      if (!ftState.entries.length) {
+        list.innerHTML = '<div class="text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-lg p-3 text-center">No entries added yet. Fill sections 1-5 and click "Add & Start Another".</div>';
+        return;
+      }
+      list.innerHTML = ftState.entries.map((e, i) => {
+        const specs = (e.specialists || []).map(p => p.name).filter(Boolean).join(', ') || 'No specialist';
+        const teachs = (e.teachers || []).map(p => p.name).filter(Boolean).join(', ') || 'No teacher';
+        return `
+          <div class="flex items-center justify-between gap-3 bg-slate-50 border ${ftEditingEntryId === e.id ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-slate-200'} rounded-lg p-3">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${i + 1}. ${escapeHtml(e.subject || 'Untitled Subject')} <span class="font-normal text-slate-500">• ${escapeHtml(e.grade || 'No grade')}</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">QS: ${escapeHtml(specs)} | Teacher: ${escapeHtml(teachs)} · ${(e.contentReviewMedia || []).length} attachment(s)</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="editFtEntry('${e.id}')" class="text-sky-700 hover:bg-sky-100 rounded-lg px-2 py-1.5 text-xs font-semibold"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button type="button" onclick="removeFtEntry('${e.id}')" class="text-rose-600 hover:bg-rose-100 rounded-lg px-2 py-1.5 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Major Instructions Editor rendering
+    function renderFtMajorInstructionsFields() {
+      const m = ftState.majorInstructions;
+      document.getElementById('ftMajMainInstructions').value = m.mainInstructions || '';
+      document.getElementById('ftMajHowToGetData').value = m.howToGetData || '';
+      document.getElementById('ftMajHowToPrepareData').value = m.howToPrepareData || '';
+      document.getElementById('ftMajHowToOrganizeDrive').value = m.howToOrganizeDrive || '';
+      document.getElementById('ftMajHowToUploadSystem').value = m.howToUploadSystem || '';
+      document.getElementById('ftMajFinalRevisionTracking').value = m.finalRevisionTracking || '';
+      document.getElementById('ftMajFinalRevisionBooklet').value = m.finalRevisionBooklet || '';
+
+      document.getElementById('ftMajMainInstructionsMediaBox').innerHTML = renderFtMediaUploaderHTML('mainInstructionsMedia', m.mainInstructionsMedia);
+      document.getElementById('ftMajHowToPrepareDataMediaBox').innerHTML = renderFtMediaUploaderHTML('howToPrepareDataMedia', m.howToPrepareDataMedia);
+      document.getElementById('ftMajHowToOrganizeDriveMediaBox').innerHTML = renderFtMediaUploaderHTML('howToOrganizeDriveMedia', m.howToOrganizeDriveMedia);
+      document.getElementById('ftMajHowToUploadSystemMediaBox').innerHTML = renderFtMediaUploaderHTML('howToUploadSystemMedia', m.howToUploadSystemMedia);
+      document.getElementById('ftMajFinalRevisionTrackingMediaBox').innerHTML = renderFtMediaUploaderHTML('finalRevisionTrackingMedia', m.finalRevisionTrackingMedia);
+      document.getElementById('ftMajFinalRevisionBookletMediaBox').innerHTML = renderFtMediaUploaderHTML('finalRevisionBookletMedia', m.finalRevisionBookletMedia);
+
+      renderFtPerSubjectList();
+    }
+
+    function addFtPerSubjectItem() {
+      ftState.majorInstructions.perSubject.push(createEmptyPerSubjectItem());
+      renderFtPerSubjectList();
+      updateLivePreview();
+    }
+
+    function removeFtPerSubjectItem(id) {
+      ftState.majorInstructions.perSubject = ftState.majorInstructions.perSubject.filter(x => x.id !== id);
+      if (!ftState.majorInstructions.perSubject.length) ftState.majorInstructions.perSubject.push(createEmptyPerSubjectItem());
+      renderFtPerSubjectList();
+      updateLivePreview();
+    }
+
+    function updateFtPerSubjectField(id, field, val) {
+      const item = ftState.majorInstructions.perSubject.find(x => x.id === id);
+      if (item) {
+        item[field] = val;
+        updateLivePreview();
+      }
+    }
+
+    function renderFtPerSubjectList() {
+      const box = document.getElementById('ftPerSubjectList');
+      if (!box) return;
+      const items = ftState.majorInstructions.perSubject || [];
+      box.innerHTML = items.map((item, idx) => `
+        <div class="p-3 bg-amber-50/40 rounded-xl border border-amber-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Subject #${idx + 1}</span>
+            ${items.length > 1 ? `<button type="button" onclick="removeFtPerSubjectItem('${item.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Remove</button>` : ''}
+          </div>
+          <input type="text" dir="auto" value="${escapeHtml(item.subject)}"
+                 oninput="updateFtPerSubjectField('${item.id}', 'subject', this.value)"
+                 placeholder="Subject name (e.g. Chemistry)"
+                 class="w-full text-sm rounded-lg border-slate-300 border px-3 py-1.5 focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">
+          <textarea dir="auto" rows="2"
+                    oninput="updateFtPerSubjectField('${item.id}', 'instructions', this.value)"
+                    placeholder="Revision instructions for this subject..."
+                    class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">${escapeHtml(item.instructions)}</textarea>
+          ${renderFtMediaUploaderHTML('perSubject', item.media, item.id)}
+        </div>
+      `).join('');
+    }
+
+    function getAllFtEntries(includeDraft = true) {
+      syncFtDraftFromInputs();
+      const entries = (ftState.entries || []).map(e => JSON.parse(JSON.stringify(e)));
+      if (includeDraft && ftEntryHasContent(ftDraft) && !ftEditingEntryId) {
+        const draftCopy = JSON.parse(JSON.stringify(ftDraft));
+        draftCopy.id = 'ft_draft_entry';
+        entries.push(draftCopy);
+      }
+      return entries;
+    }
+
+    function getFtFilterOptions(entries, perSubjectItems) {
+      const specs = new Set();
+      const grades = new Set();
+      const teachers = new Set();
+      entries.forEach(e => {
+        if ((e.grade || '').trim()) grades.add(e.grade.trim());
+        (e.specialists || []).forEach(p => { if ((p.name || '').trim()) specs.add(p.name.trim()); });
+        (e.teachers || []).forEach(p => { if ((p.name || '').trim()) teachers.add(p.name.trim()); });
+      });
+      const perSubjects = new Set();
+      (perSubjectItems || []).forEach(s => { if ((s.subject || '').trim()) perSubjects.add(s.subject.trim()); });
+      return {
+        specialists: [...specs].sort(),
+        grades: [...grades].sort(),
+        teachers: [...teachers].sort(),
+        perSubjects: [...perSubjects].sort()
+      };
+    }
+
+    function renderPersonChipsHTML(people, fallbackLabel) {
+      const valid = (people || []).filter(p => (p.name || '').trim() !== '' || p.photoData);
+      if (!valid.length) return `<span class="text-xs text-slate-400 italic">${escapeHtml(fallbackLabel)}</span>`;
+      return `<div class="flex flex-wrap gap-2">
+        ${valid.map(p => {
+          const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
+          return `
+            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-1.5 pr-3 py-1 shadow-xs">
+              <img src="${avatarSrc}" class="w-6 h-6 rounded-full object-cover border border-slate-200" alt="Avatar">
+              <span dir="auto" class="text-xs font-semibold text-slate-800">${escapeHtml(p.name || 'Unnamed')}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    function generateFinalTrackingReportHTML(isForDownload = false) {
+      const entries = getAllFtEntries(true);
+      const m = ftState.majorInstructions;
+      const validPerSubjects = (m.perSubject || []).filter(s => (s.subject || '').trim() || (s.instructions || '').trim() || (s.media && s.media.length));
+      const filterOpts = getFtFilterOptions(entries, validPerSubjects);
+
+      const createdByValid = (ftState.createdByList || []).filter(p => (p.name || '').trim() || p.photoData);
+
+      // Build Major Instructions sections
+      const majorItems = [
+        { key: 'mainInstructions', title: '1. Content Final Production Main Instructions', text: m.mainInstructions, media: m.mainInstructionsMedia, listKey: 'ft_maj_main' },
+        { key: 'perSubject', title: '2. Content Final Production Per Subject', isPerSubject: true },
+        { key: 'howToGetData', title: '3. How To Get Data', text: m.howToGetData, media: [] },
+        { key: 'howToPrepareData', title: '4. How To Prepare Data', text: m.howToPrepareData, media: m.howToPrepareDataMedia, listKey: 'ft_maj_prep' },
+        { key: 'howToOrganizeDrive', title: '5. How To Organize Data On Drive', text: m.howToOrganizeDrive, media: m.howToOrganizeDriveMedia, listKey: 'ft_maj_org' },
+        { key: 'howToUploadSystem', title: '6. How To Upload Data On System', text: m.howToUploadSystem, media: m.howToUploadSystemMedia, listKey: 'ft_maj_up' },
+        { key: 'finalRevisionTracking', title: '7. Final Revision Tracking', text: m.finalRevisionTracking, media: m.finalRevisionTrackingMedia, listKey: 'ft_maj_track' },
+        { key: 'finalRevisionBooklet', title: '8. Final Revision Booklet', text: m.finalRevisionBooklet, media: m.finalRevisionBookletMedia, listKey: 'ft_maj_book' }
+      ];
+
+      const majorBlocksHTML = majorItems.map(item => {
+        if (item.isPerSubject) {
+          if (!validPerSubjects.length) return '';
+          return `
+            <div class="p-4 bg-white rounded-xl border border-amber-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-100 pb-2.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">${item.title}</h4>
+                <div class="flex items-center gap-2 no-print-filter">
+                  <select id="${isForDownload ? 'ftPerSubFilter' : 'ftPreviewPerSubFilter'}"
+                          onchange="${isForDownload ? 'applyFtReportFilters()' : 'ftPreviewFilters.perSubject = this.value; applyFtPreviewDomFilters();'}"
+                          class="text-xs border border-amber-300 rounded-lg px-2.5 py-1.5 bg-amber-50/50 text-slate-700 font-semibold">
+                    <option value="">All Subjects</option>
+                    ${filterOpts.perSubjects.map(s => `<option value="${escapeHtml(s)}" ${!isForDownload && ftPreviewFilters.perSubject === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="${isForDownload ? 'resetFtPerSubFilter()' : 'ftPreviewFilters.perSubject=\'\'; document.getElementById(\'ftPreviewPerSubFilter\').value=\'\'; applyFtPreviewDomFilters();'}" class="text-[11px] font-semibold text-amber-700 hover:underline">Clear</button>
+                </div>
+              </div>
+              <div class="space-y-3">
+                ${validPerSubjects.map((sub, sIdx) => {
+                  const sListKey = 'ft_persub_' + sIdx;
+                  return `
+                    <div class="ft-per-subject-card p-3.5 bg-amber-50/40 rounded-lg border border-amber-100 space-y-2" data-subject="${escapeHtml((sub.subject || '').trim())}">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-xs font-bold" dir="auto">${escapeHtml(sub.subject || 'General Subject')}</span>
+                      </div>
+                      ${(sub.instructions || '').trim() ? `<div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(sub.instructions)}</div>` : ''}
+                      ${(sub.media && sub.media.length) ? renderMediaCardsHTML(sub.media, sListKey, 'Subject Attachments') : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+        const hasText = (item.text || '').trim() !== '';
+        const hasMedia = item.media && item.media.length > 0;
+        if (!hasText && !hasMedia) return '';
+        return `
+          <div class="p-4 bg-white rounded-xl border border-amber-200 space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">${item.title}</h4>
+            ${hasText ? `<div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3 rounded-lg border border-slate-100">${escapeHtml(item.text)}</div>` : ''}
+            ${hasMedia ? renderMediaCardsHTML(item.media, item.listKey, 'Attachments') : ''}
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      // Tracking Entries HTML
+      const entriesHTML = entries.length ? entries.map((e, idx) => {
+        const specNames = (e.specialists || []).map(p => (p.name || '').trim()).filter(Boolean);
+        const teacherNames = (e.teachers || []).map(p => (p.name || '').trim()).filter(Boolean);
+        const crMediaKey = 'ft_cr_' + idx;
+        return `
+          <section class="ft-tracking-entry border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm"
+                   data-grade="${escapeHtml((e.grade || '').trim())}"
+                   data-specialists="${escapeHtml(specNames.join('|||'))}"
+                   data-teachers="${escapeHtml(teacherNames.join('|||'))}">
+            <div class="bg-gradient-to-r from-indigo-50 to-sky-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold inline-flex items-center justify-center">${idx + 1}</span>
+                <h3 dir="auto" class="font-bold text-slate-900 text-base">${escapeHtml(e.subject || 'Subject Not Specified')}</h3>
+                ${(e.grade || '').trim() ? `<span dir="auto" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200">${escapeHtml(e.grade)}</span>` : ''}
+              </div>
+              ${(e.statusNote || '').trim() ? `<span dir="auto" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${escapeHtml(e.statusNote)}</span>` : ''}
+            </div>
+
+            <div class="p-5 space-y-5">
+              <!-- 1. Subject Status -->
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-sliders"></i> 1. Subject Status
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1.5">Quality Specialist(s)</span>
+                    ${renderPersonChipsHTML(e.specialists, 'Not specified')}
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1.5">Grade</span>
+                    <span dir="auto" class="text-sm font-bold text-slate-800">${escapeHtml(e.grade || 'Not specified')}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1.5">Teacher's Name(s)</span>
+                    ${renderPersonChipsHTML(e.teachers, 'Not specified')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Content Review -->
+              ${((e.contentReview || '').trim() || (e.contentReviewMedia && e.contentReviewMedia.length)) ? `
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass-chart text-sky-600"></i> 2. Content Review
+                  </h4>
+                  ${(e.contentReview || '').trim() ? `<div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">${escapeHtml(e.contentReview)}</div>` : ''}
+                  ${(e.contentReviewMedia && e.contentReviewMedia.length) ? renderMediaCardsHTML(e.contentReviewMedia, crMediaKey, 'Content Review Media & Documents') : ''}
+                </div>
+              ` : ''}
+
+              <!-- 3. Shooting -->
+              ${(e.shooting || '').trim() ? `
+                <div class="space-y-1.5">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-video text-rose-500"></i> 3. Shooting
+                  </h4>
+                  <div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">${escapeHtml(e.shooting)}</div>
+                </div>
+              ` : ''}
+
+              <!-- 4. Paper Summary -->
+              ${(e.paperSummary || '').trim() ? `
+                <div class="space-y-1.5">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-lines text-emerald-600"></i> 4. Paper Summary
+                  </h4>
+                  <div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">${escapeHtml(e.paperSummary)}</div>
+                </div>
+              ` : ''}
+
+              <!-- 5. Ask Teacher Estimated Requests -->
+              ${(e.askTeacherRequests || '').trim() ? `
+                <div class="space-y-1.5">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-comments text-amber-600"></i> 5. Ask Teacher Estimated Requests
+                  </h4>
+                  <div dir="auto" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">${escapeHtml(e.askTeacherRequests)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+      }).join('') : `
+        <div class="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-400 text-sm">
+          No tracking entries added yet. Fill sections 1–5 on the left to see them here.
+        </div>
+      `;
+
+      return `
+        <div class="p-6 sm:p-8 bg-white font-sans text-slate-800 space-y-6">
+          <!-- Report Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+            <div class="flex items-center gap-3">
+              <img src="https://logopng-omega.vercel.app/file.png" alt="Logo" class="h-11 w-auto object-contain" onerror="this.src='https://placehold.co/120x40?text=Elkheta'">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">Elkheta Educational Content Quality</span>
+                <h1 class="text-xl font-extrabold text-slate-900">Final Revision Tracking Report</h1>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                Final Revision Tracking
+              </span>
+              <span class="text-xs font-semibold text-slate-500 font-mono">Date: ${escapeHtml(ftState.reportDate || new Date().toISOString().split('T')[0])}</span>
+              ${(ftState.deadline || '').trim() ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
+                  <i class="fa-solid fa-clock"></i> Deadline: ${escapeHtml(ftState.deadline)}
+                </span>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Created By Section -->
+          <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100">
+            <span class="block text-[10px] uppercase font-bold tracking-wider text-indigo-700 mb-2">Created By</span>
+            ${createdByValid.length ? renderPersonChipsHTML(createdByValid, 'Not specified') : '<span class="text-xs text-slate-400 italic">Not specified</span>'}
+          </div>
+
+          <!-- Tracking Entries Filter Bar -->
+          ${entries.length ? `
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3 no-print">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i class="fa-solid fa-filter text-indigo-600"></i> Filter Tracking Entries
+                </h3>
+                <button type="button" onclick="${isForDownload ? 'resetFtReportFilters()' : 'resetFtPreviewFilters()'}" class="text-xs font-semibold text-indigo-700 hover:underline">Clear filters</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="text-xs font-semibold text-slate-600">
+                  Quality Specialist
+                  <select id="${isForDownload ? 'ftFilterSpecialist' : 'ftPreviewFilterSpecialist'}"
+                          onchange="${isForDownload ? 'applyFtReportFilters()' : 'ftPreviewFilters.specialist=this.value; applyFtPreviewDomFilters();'}"
+                          class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-xs">
+                    <option value="">All Specialists</option>
+                    ${filterOpts.specialists.map(s => `<option value="${escapeHtml(s)}" ${!isForDownload && ftPreviewFilters.specialist === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                  </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-600">
+                  Grade
+                  <select id="${isForDownload ? 'ftFilterGrade' : 'ftPreviewFilterGrade'}"
+                          onchange="${isForDownload ? 'applyFtReportFilters()' : 'ftPreviewFilters.grade=this.value; applyFtPreviewDomFilters();'}"
+                          class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-xs">
+                    <option value="">All Grades</option>
+                    ${filterOpts.grades.map(g => `<option value="${escapeHtml(g)}" ${!isForDownload && ftPreviewFilters.grade === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+                  </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-600">
+                  Teacher's Name
+                  <select id="${isForDownload ? 'ftFilterTeacher' : 'ftPreviewFilterTeacher'}"
+                          onchange="${isForDownload ? 'applyFtReportFilters()' : 'ftPreviewFilters.teacher=this.value; applyFtPreviewDomFilters();'}"
+                          class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-xs">
+                    <option value="">All Teachers</option>
+                    ${filterOpts.teachers.map(t => `<option value="${escapeHtml(t)}" ${!isForDownload && ftPreviewFilters.teacher === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+              <p id="${isForDownload ? 'ftFilterCount' : 'ftPreviewFilterCount'}" class="text-[11px] text-slate-500 font-medium">Showing ${entries.length} of ${entries.length} entries</p>
+            </div>
+          ` : ''}
+
+          <!-- Tracking Entries -->
+          <div class="space-y-5">
+            ${entriesHTML}
+          </div>
+
+          <!-- Fixed Section: Major Instructions (Always Visible) -->
+          <div class="mt-8 p-5 bg-amber-50/70 rounded-2xl border-2 border-amber-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-amber-200 pb-3">
+              <div>
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-950 flex items-center gap-2">
+                  <i class="fa-solid fa-thumbtack text-amber-600"></i> Major Instructions
+                </h2>
+                <p class="text-[11px] text-amber-800 mt-0.5">Fixed section — always displayed with any filter selection</p>
+              </div>
+            </div>
+            ${majorBlocksHTML || '<div class="text-xs text-amber-700/80 italic bg-white/70 p-4 rounded-xl border border-amber-100">No Major Instructions filled yet.</div>'}
+          </div>
+
+          <!-- Footer Signature -->
+          <div class="mt-10 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Generated securely by ECQ Report Builder</span>
+            <span>Elkheta Educational Content Quality</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyFtPreviewDomFilters() {
+      const container = document.getElementById('reportPreviewContainer');
+      if (!container) return;
+      const spec = (ftPreviewFilters.specialist || '').toLowerCase();
+      const grade = (ftPreviewFilters.grade || '').toLowerCase();
+      const teacher = (ftPreviewFilters.teacher || '').toLowerCase();
+      const cards = container.querySelectorAll('.ft-tracking-entry');
+      let shown = 0;
+      cards.forEach(card => {
+        const cardSpecs = (card.dataset.specialists || '').toLowerCase().split('|||').filter(Boolean);
+        const cardGrade = (card.dataset.grade || '').toLowerCase();
+        const cardTeachers = (card.dataset.teachers || '').toLowerCase().split('|||').filter(Boolean);
+        const ok = (!spec || cardSpecs.includes(spec)) && (!grade || cardGrade === grade) && (!teacher || cardTeachers.includes(teacher));
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      const countEl = document.getElementById('ftPreviewFilterCount');
+      if (countEl) countEl.textContent = `Showing ${shown} of ${cards.length} entries`;
+
+      // Per Subject filter inside Major Instructions
+      const perSubVal = (ftPreviewFilters.perSubject || '').toLowerCase();
+      container.querySelectorAll('.ft-per-subject-card').forEach(card => {
+        const cardSub = (card.dataset.subject || '').toLowerCase();
+        card.style.display = (!perSubVal || cardSub === perSubVal) ? '' : 'none';
+      });
+    }
+
+    function resetFtPreviewFilters() {
+      ftPreviewFilters.specialist = '';
+      ftPreviewFilters.grade = '';
+      ftPreviewFilters.teacher = '';
+      ['ftPreviewFilterSpecialist', 'ftPreviewFilterGrade', 'ftPreviewFilterTeacher'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      applyFtPreviewDomFilters();
+    }
+
+    // ==================== LIBRARY & REPORT MANAGEMENT ====================
     function startNewReport() {
       if (!confirm('Start a new report? Make sure the current report is saved first.')) return;
       document.getElementById('reportForm').reset();
       document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
       currentTab = 'teacher'; teacherPhotoData = null; currentAvatarPreset = 'male'; mediaFiles = []; revisionQueue = []; editingRevisionId = null; editingReportId = null;
-      renderStagedMediaList(); renderRevisionQueue(); switchTab('teacher'); updateLivePreview();
+      ftState = createDefaultFtState();
+      ftDraft = createEmptyFtDraft();
+      ftEditingEntryId = null;
+      ftPreviewFilters = { specialist: '', grade: '', teacher: '', perSubject: '' };
+      renderStagedMediaList(); renderRevisionQueue(); renderFinalTrackingEditor(); switchTab('teacher'); updateLivePreview();
     }
 
     function getCurrentReportRecord() {
       const value = id => document.getElementById(id)?.value || '';
+      if (currentTab === 'final_tracking') {        syncFtDraftFromInputs();
+        const entries = getAllFtEntries(true);
+        const allSubjects = [...new Set(entries.map(e => (e.subject || '').trim()).filter(Boolean))];
+        const allGrades = [...new Set(entries.map(e => (e.grade || '').trim()).filter(Boolean))];
+        const allSpecs = [...new Set(entries.flatMap(e => (e.specialists || []).map(p => (p.name || '').trim()).filter(Boolean)))];
+        const allTeachers = [...new Set(entries.flatMap(e => (e.teachers || []).map(p => (p.name || '').trim()).filter(Boolean)))];
+        const allCreators = [...new Set((ftState.createdByList || []).map(p => (p.name || '').trim()).filter(Boolean))];
+        const allMedia = [
+          ...entries.flatMap(e => e.contentReviewMedia || []),
+          ...(ftState.majorInstructions.mainInstructionsMedia || []),
+          ...(ftState.majorInstructions.perSubject || []).flatMap(s => s.media || []),
+          ...(ftState.majorInstructions.howToPrepareDataMedia || []),
+          ...(ftState.majorInstructions.howToOrganizeDriveMedia || []),
+          ...(ftState.majorInstructions.howToUploadSystemMedia || []),
+          ...(ftState.majorInstructions.finalRevisionTrackingMedia || []),
+          ...(ftState.majorInstructions.finalRevisionBookletMedia || [])
+        ];
+        return {
+          id: editingReportId || uid('report'),
+          type: 'final_tracking',
+          createdAt: new Date().toISOString(),
+          reportDate: ftState.reportDate || new Date().toISOString().split('T')[0],
+          deadline: ftState.deadline || '',
+          createdBy: allCreators.join(', '),
+          subject: allSubjects.join(', ') || 'Final Revision Tracking',
+          grade: allGrades.join(', '),
+          qualitySpecialist: allSpecs.join(', '),
+          qualityTeacherName: allTeachers.join(', '),
+          mediaFiles: allMedia,
+          ftState: JSON.parse(JSON.stringify(ftState)),
+          ftDraft: JSON.parse(JSON.stringify(ftDraft))
+        };
+      }
+
       return {
-        id: editingReportId || ('report_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)),
+        id: editingReportId || uid('report'),
         type: currentTab, createdAt: new Date().toISOString(),
         reportedBy: value('reportedBy'), createdBy: value('createdBy'), reportDate: value('reportDate'),
         grade: value('grade'), subject: value('subject'), qualitySpecialist: value('qualitySpecialist'),
@@ -832,15 +2045,33 @@
 
     async function saveReportToLibrary() {
       const subject = document.getElementById('subject').value.trim();
-      if (currentTab !== 'revision' && !subject) { alert('Please enter the Subject before saving the report.'); document.getElementById('subject').focus(); return; }
-      if (currentTab === 'revision' && !getAllRevisionEntries(true).length) { alert('Add at least one revision before saving this collection.'); return; }
+      if ((currentTab === 'teacher' || currentTab === 'meeting') && !subject) {
+        alert('Please enter the Subject before saving the report.');
+        document.getElementById('subject').focus();
+        return;
+      }
+      if (currentTab === 'revision' && !getAllRevisionEntries(true).length) {
+        alert('Add at least one revision before saving this collection.');
+        return;
+      }
       const record = getCurrentReportRecord();
-      if (currentTab === 'revision') { const entries=record.revisions||[]; record.subject=[...new Set(entries.map(x=>x.subject).filter(Boolean))].join(', '); record.grade=[...new Set(entries.map(x=>x.grade).filter(Boolean))].join(', '); record.reportDate=entries[0]?.reportDate||record.reportDate; record.qualitySpecialist=entries.find(x=>x.qualitySpecialist)?.qualitySpecialist||''; record.qualityTeacherName=entries.find(x=>x.qualityTeacherName)?.qualityTeacherName||''; record.mediaFiles=entries.flatMap(x=>x.mediaFiles||[]); }
+      if (currentTab === 'revision') {
+        const entries=record.revisions||[];
+        record.subject=[...new Set(entries.map(x=>x.subject).filter(Boolean))].join(', ');
+        record.grade=[...new Set(entries.map(x=>x.grade).filter(Boolean))].join(', ');
+        record.reportDate=entries[0]?.reportDate||record.reportDate;
+        record.qualitySpecialist=entries.find(x=>x.qualitySpecialist)?.qualitySpecialist||'';
+        record.qualityTeacherName=entries.find(x=>x.qualityTeacherName)?.qualityTeacherName||'';
+        record.mediaFiles=entries.flatMap(x=>x.mediaFiles||[]);
+      }
       try {
         await dbRequest('readwrite', 'put', record);
         editingReportId = record.id;
         alert('Report saved successfully in your local Reports Library.');
-      } catch (err) { console.error(err); alert('Could not save the report locally. Please check browser storage permissions or available space.'); }
+      } catch (err) {
+        console.error(err);
+        alert('Could not save the report locally. Please check browser storage permissions or available space.');
+      }
     }
 
     async function openReportsLibrary() {
@@ -875,62 +2106,342 @@
         }).sort((a,b) => (b.reportDate||'').localeCompare(a.reportDate||'') || (b.createdAt||'').localeCompare(a.createdAt||''));
         document.getElementById('libraryCount').textContent = `${filtered.length} of ${reports.length} reports`;
         if (!filtered.length) { list.innerHTML = '<div class="text-center py-14 text-slate-400"><i class="fa-solid fa-folder-open text-3xl mb-3"></i><p class="font-semibold">No reports found</p><p class="text-xs mt-1">Save a report or change your filters.</p></div>'; return; }
-        const labels = {teacher:'Course Assessment',meeting:'Quality Report',revision:'Revisions Report'};
-        list.innerHTML = filtered.map(r => `<div class="border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full ${r.type==='revision'?'bg-emerald-100 text-emerald-800':r.type==='meeting'?'bg-purple-100 text-purple-800':'bg-sky-100 text-sky-800'}">${labels[r.type]||'Report'}</span><span class="text-xs text-slate-400">${escapeHtml(r.reportDate||'')}</span></div>
-          <h3 class="font-bold text-slate-800 truncate">${escapeHtml(r.subject||'Untitled Subject')} <span class="font-normal text-slate-500">• ${escapeHtml(r.grade||'')}</span></h3>
-          <p class="text-xs text-slate-500 mt-1">${escapeHtml(r.qualityTeacherName||r.teacherName||'No teacher')} · ${escapeHtml(r.qualitySpecialist||r.createdBy||'No specialist')} · ${r.type==='revision' && r.revisions ? r.revisions.length+' revision(s)' : (r.mediaFiles||[]).length+' attachment(s)'}</p></div>
-          <div class="flex items-center gap-2 shrink-0"><button onclick="loadReportFromLibrary('${r.id}')" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"><i class="fa-solid fa-eye mr-1"></i> Open</button><button onclick="deleteReportFromLibrary('${r.id}')" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete</button></div>
-          </div></div>`).join('');
+        const labels = {teacher:'Course Assessment',meeting:'Quality Report',revision:'Revisions Report',final_tracking:'Final Revision Tracking'};
+        list.innerHTML = filtered.map(r => {
+          const badgeCls = r.type==='final_tracking' ? 'bg-indigo-100 text-indigo-800' : r.type==='revision' ? 'bg-emerald-100 text-emerald-800' : r.type==='meeting' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800';
+          const countLabel = r.type==='final_tracking' && r.ftState ? (r.ftState.entries||[]).length + ' tracking entr(ies)' : (r.type==='revision' && r.revisions ? r.revisions.length+' revision(s)' : (r.mediaFiles||[]).length+' attachment(s)');
+          return `<div class="border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full ${badgeCls}">${labels[r.type]||'Report'}</span><span class="text-xs text-slate-400">${escapeHtml(r.reportDate||'')}</span></div>
+            <h3 class="font-bold text-slate-800 truncate">${escapeHtml(r.subject||'Untitled Subject')} ${r.grade ? `<span class="font-normal text-slate-500">• ${escapeHtml(r.grade)}</span>` : ''}</h3>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(r.qualityTeacherName||r.teacherName||'No teacher')} · ${escapeHtml(r.qualitySpecialist||r.createdBy||'No specialist')} · ${countLabel}</p></div>
+            <div class="flex items-center gap-2 shrink-0"><button onclick="loadReportFromLibrary('${r.id}')" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"><i class="fa-solid fa-eye mr-1"></i> Open</button><button onclick="deleteReportFromLibrary('${r.id}')" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i> Delete</button></div>
+            </div></div>`;
+        }).join('');
       } catch(err) { console.error(err); list.innerHTML='<div class="text-center text-rose-600 py-10">Local storage could not be accessed in this browser.</div>'; }
     }
 
     async function loadReportFromLibrary(id) {
       try {
         const reports = await dbRequest('readonly','all'); const r=reports.find(x=>x.id===id); if(!r) return;
+        editingReportId = r.id;
+        if (r.type === 'final_tracking') {
+          currentTab = 'final_tracking';
+          ftState = r.ftState ? JSON.parse(JSON.stringify(r.ftState)) : createDefaultFtState();
+          ftDraft = r.ftDraft ? JSON.parse(JSON.stringify(r.ftDraft)) : createEmptyFtDraft();
+          ftEditingEntryId = null;
+          ftPreviewFilters = { specialist: '', grade: '', teacher: '', perSubject: '' };
+          renderFinalTrackingEditor();
+          switchTab('final_tracking');
+          closeReportsLibrary();
+          updateLivePreview();
+          return;
+        }
         const map={reportedBy:'reportedBy',createdBy:'createdBy',reportDate:'reportDate',grade:'grade',subject:'subject',qualitySpecialist:'qualitySpecialist',qualityTeacherName:'qualityTeacherName',teacherName:'teacherName',actionRequired:'actionRequired',reportDescription:'reportDescription',revisionDetails:'revisionDetails'};
         Object.entries(map).forEach(([field,id])=>{const el=document.getElementById(id); if(el) el.value=r[field]||'';});
         currentTab=r.type||'teacher'; revisionQueue=Array.isArray(r.revisions)?JSON.parse(JSON.stringify(r.revisions)):[]; editingRevisionId=null;
         if(currentTab==='revision'){['createdBy','grade','subject','qualitySpecialist','qualityTeacherName','revisionDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('reportDate').value=new Date().toISOString().split('T')[0];}
-        teacherPhotoData=r.teacherPhotoData||null; currentAvatarPreset=r.currentAvatarPreset||'male'; mediaFiles=currentTab==='revision'?[]:(Array.isArray(r.mediaFiles)?r.mediaFiles:[]); editingReportId=r.id;
+        teacherPhotoData=r.teacherPhotoData||null; currentAvatarPreset=r.currentAvatarPreset||'male'; mediaFiles=currentTab==='revision'?[]:(Array.isArray(r.mediaFiles)?r.mediaFiles:[]);
         renderStagedMediaList(); renderRevisionQueue(); switchTab(currentTab); closeReportsLibrary(); updateLivePreview();
       } catch(err) { console.error(err); alert('Could not open this report.'); }
     }
+
     async function deleteReportFromLibrary(id) {
       if(!confirm('Delete this report permanently from this browser?')) return;
       try { await dbRequest('readwrite','delete',id); if(editingReportId===id) editingReportId=null; await renderReportsLibrary(); }
       catch(err) { console.error(err); alert('Could not delete this report.'); }
     }
 
+    // ==================== STANDALONE MODAL SNIPPET FOR DOWNLOADED HTML ====================
+    function getStandaloneModalHTMLAndScript(mediaRegistryJson) {
+      return `
+  <!-- Standalone Interactive Modal (Open in New Tab + Switch Left / Right) -->
+  <div id="mediaModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-800">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i id="modalIcon" class="fa-solid fa-eye text-sky-400 shrink-0"></i>
+          <span id="modalTitle" class="text-sm font-semibold truncate">Media Preview</span>
+          <span id="modalCounter" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono shrink-0 hidden">1 / 1</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openCurrentMediaInNewTab()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span class="hidden sm:inline">Open in New Tab</span>
+          </button>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-800">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modalBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950/50 min-h-[320px]"></div>
+      <div class="px-5 py-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-3">
+        <button type="button" id="modalPrevBtn" onclick="switchMediaModal(-1)" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-chevron-left"></i> Previous
+        </button>
+        <span id="modalNavInfo" class="text-xs text-slate-400 font-medium">Use arrow keys ← → to switch</span>
+        <button type="button" id="modalNextBtn" onclick="switchMediaModal(1)" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-2 transition">
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mediaRegistry = ${mediaRegistryJson};
+    let activeModalList = [];
+    let activeModalIndex = 0;
+
+    function escModal(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function openDataUrlInNewTab(dataUrl, mimeType) {
+      try {
+        if (!dataUrl || !dataUrl.startsWith('data:')) { window.open(dataUrl, '_blank', 'noopener'); return; }
+        const commaIdx = dataUrl.indexOf(',');
+        const meta = dataUrl.slice(0, commaIdx);
+        const raw = dataUrl.slice(commaIdx + 1);
+        const mimeMatch = meta.match(/:(.*?)(;|$)/);
+        const resolvedMime = mimeType || (mimeMatch ? mimeMatch[1] : 'application/octet-stream');
+        let bytes;
+        if (meta.includes(';base64')) {
+          const binary = atob(raw);
+          bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        } else {
+          bytes = new TextEncoder().encode(decodeURIComponent(raw));
+        }
+        const blob = new Blob([bytes], { type: resolvedMime });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = blobUrl; a.target = '_blank'; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+        }
+      } catch (e) { window.open(dataUrl, '_blank'); }
+    }
+
+    function openMediaModal(fileId, listKey) {
+      let list = [];
+      if (listKey && Array.isArray(mediaRegistry[listKey])) list = mediaRegistry[listKey];
+      else {
+        const found = Object.values(mediaRegistry).find(arr => arr.some(m => m.id === fileId));
+        list = found || [];
+      }
+      const idx = list.findIndex(m => m.id === fileId);
+      if (idx === -1) return;
+      activeModalList = list;
+      activeModalIndex = idx;
+      renderMediaModalItem();
+      const modal = document.getElementById('mediaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchMediaModal(delta) {
+      if (!activeModalList.length) return;
+      const next = activeModalIndex + delta;
+      if (next < 0 || next >= activeModalList.length) return;
+      activeModalIndex = next;
+      renderMediaModalItem();
+    }
+
+    function openCurrentMediaInNewTab() {
+      const f = activeModalList[activeModalIndex];
+      if (f) openDataUrlInNewTab(f.dataUrl, f.mimeType);
+    }
+
+    function renderMediaModalItem() {
+      const file = activeModalList[activeModalIndex];
+      if (!file) return;
+      const modalTitle = document.getElementById('modalTitle');
+      const modalIcon = document.getElementById('modalIcon');
+      const modalBody = document.getElementById('modalBody');
+      const modalCounter = document.getElementById('modalCounter');
+      const prevBtn = document.getElementById('modalPrevBtn');
+      const nextBtn = document.getElementById('modalNextBtn');
+      const navInfo = document.getElementById('modalNavInfo');
+
+      modalTitle.textContent = file.name;
+      modalCounter.textContent = (activeModalIndex + 1) + ' / ' + activeModalList.length;
+      modalCounter.classList.toggle('hidden', activeModalList.length <= 1);
+      prevBtn.disabled = activeModalIndex <= 0;
+      nextBtn.disabled = activeModalIndex >= activeModalList.length - 1;
+      navInfo.textContent = activeModalList.length > 1
+        ? 'Item ' + (activeModalIndex + 1) + ' of ' + activeModalList.length + ' • Use ← → keys'
+        : 'Single attachment';
+
+      modalBody.innerHTML = '';
+      if (file.type === 'image') {
+        modalIcon.className = "fa-solid fa-file-image text-emerald-400 shrink-0";
+        modalBody.innerHTML = '<img src="' + file.dataUrl + '" class="max-h-[70vh] w-auto max-w-full object-contain rounded-lg shadow-lg">';
+      } else if (file.type === 'audio') {
+        modalIcon.className = "fa-solid fa-file-audio text-amber-400 shrink-0";
+        modalBody.innerHTML = '<div class="bg-white p-6 rounded-2xl w-full max-w-md shadow-xl text-center space-y-4">' +
+          '<div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-headphones"></i></div>' +
+          '<p class="text-sm font-bold text-slate-800">' + escModal(file.name) + '</p>' +
+          '<audio controls autoplay class="w-full"><source src="' + file.dataUrl + '" type="' + escModal(file.mimeType) + '"></audio>' +
+        '</div>';
+      } else if (file.type === 'video') {
+        modalIcon.className = "fa-solid fa-file-video text-rose-400 shrink-0";
+        modalBody.innerHTML = '<video controls autoplay class="max-h-[70vh] w-auto max-w-full rounded-xl shadow-xl bg-black"><source src="' + file.dataUrl + '" type="' + escModal(file.mimeType) + '"></video>';
+      } else if (file.type === 'pdf') {
+        modalIcon.className = "fa-solid fa-file-pdf text-red-400 shrink-0";
+        modalBody.innerHTML = '<iframe src="' + file.dataUrl + '#toolbar=1" class="w-full h-[70vh] rounded-xl border border-slate-700 bg-white"></iframe>';
+      } else if (file.type === 'html') {
+        modalIcon.className = "fa-solid fa-file-code text-sky-400 shrink-0";
+        modalBody.innerHTML = '<iframe src="' + file.dataUrl + '" class="w-full h-[70vh] rounded-xl border border-slate-700 bg-white" sandbox="allow-scripts allow-same-origin"></iframe>';
+      } else {
+        modalIcon.className = "fa-solid fa-file text-slate-300 shrink-0";
+        modalBody.innerHTML = '<div class="bg-white p-6 rounded-2xl text-center space-y-3 max-w-sm"><i class="fa-solid fa-file text-4xl text-slate-400"></i><p class="text-sm font-semibold text-slate-800">' + escModal(file.name) + '</p><p class="text-xs text-slate-500">Click "Open in New Tab" above to view or download.</p></div>';
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('mediaModal');
+      document.getElementById('modalBody').innerHTML = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalList = [];
+      activeModalIndex = 0;
+    }
+
+    document.getElementById('mediaModal').addEventListener('click', (e) => {
+      if (e.target.id === 'mediaModal') closeModal();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('mediaModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') switchMediaModal(-1);
+      else if (e.key === 'ArrowRight') switchMediaModal(1);
+      else if (e.key === 'Escape') closeModal();
+    });
+  <\/script>`;
+    }
+
+    // ==================== DOWNLOAD FUNCTIONS ====================
+    function downloadFinalTrackingReport() {
+      previewMediaRegistry = {};
+      const body = generateFinalTrackingReportHTML(true);
+      const modalAndScript = getStandaloneModalHTMLAndScript(safeJsonForScript(previewMediaRegistry));
+
+      const fullHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Revision Tracking Report - Elkheta</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @media print {
+      body { background: white !important; }
+      .no-print, .no-print-filter { display: none !important; }
+      .ft-tracking-entry { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 sm:p-8 font-sans min-h-screen flex flex-col items-center">
+  <div class="max-w-5xl w-full mb-4 no-print flex justify-end gap-2">
+    <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-1.5">
+      <i class="fa-solid fa-print"></i> Print / Save as PDF
+    </button>
+  </div>
+  <div class="max-w-5xl w-full rounded-2xl shadow-xl overflow-hidden border border-slate-200 bg-white">
+    ${body}
+  </div>
+  ${modalAndScript}
+  <script>
+    function applyFtReportFilters() {
+      const specEl = document.getElementById('ftFilterSpecialist');
+      const gradeEl = document.getElementById('ftFilterGrade');
+      const teacherEl = document.getElementById('ftFilterTeacher');
+      const spec = specEl ? specEl.value.toLowerCase() : '';
+      const grade = gradeEl ? gradeEl.value.toLowerCase() : '';
+      const teacher = teacherEl ? teacherEl.value.toLowerCase() : '';
+
+      const cards = document.querySelectorAll('.ft-tracking-entry');
+      let shown = 0;
+      cards.forEach(card => {
+        const cardSpecs = (card.dataset.specialists || '').toLowerCase().split('|||').filter(Boolean);
+        const cardGrade = (card.dataset.grade || '').toLowerCase();
+        const cardTeachers = (card.dataset.teachers || '').toLowerCase().split('|||').filter(Boolean);
+        const ok = (!spec || cardSpecs.includes(spec)) && (!grade || cardGrade === grade) && (!teacher || cardTeachers.includes(teacher));
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      const countEl = document.getElementById('ftFilterCount');
+      if (countEl) countEl.textContent = 'Showing ' + shown + ' of ' + cards.length + ' entries';
+
+      const perSubEl = document.getElementById('ftPerSubFilter');
+      const perSubVal = perSubEl ? perSubEl.value.toLowerCase() : '';
+      document.querySelectorAll('.ft-per-subject-card').forEach(card => {
+        const cardSub = (card.dataset.subject || '').toLowerCase();
+        card.style.display = (!perSubVal || cardSub === perSubVal) ? '' : 'none';
+      });
+    }
+
+    function resetFtReportFilters() {
+      ['ftFilterSpecialist', 'ftFilterGrade', 'ftFilterTeacher'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      applyFtReportFilters();
+    }
+
+    function resetFtPerSubFilter() {
+      const el = document.getElementById('ftPerSubFilter');
+      if (el) el.value = '';
+      applyFtReportFilters();
+    }
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Final_Revision_Tracking_' + (ftState.reportDate || new Date().toISOString().split('T')[0]) + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
     function downloadRevisionCollection(){
       const entries=getAllRevisionEntries(true);
       if(!entries.length){alert('Add at least one revision before downloading.');return;}
       if(entries.some(r=>!r.subject)){alert('Every revision must have a Subject before downloading.');return;}
-      const allMedia=entries.flatMap(r=>r.mediaFiles||[]),body=revisionCollectionPreviewHTML(entries);
+      previewMediaRegistry = {};
+      const body=revisionCollectionPreviewHTML(entries);
       const filterOptions={subjects:[...new Set(entries.map(r=>(r.subject||'').trim()).filter(Boolean))].sort(),grades:[...new Set(entries.map(r=>(r.grade||'').trim()).filter(Boolean))].sort(),teachers:[...new Set(entries.map(r=>(r.qualityTeacherName||'').trim()).filter(Boolean))].sort()};
-      const full=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Revisions Reports Collection - Elkheta</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@media print{.no-print{display:none!important}.revision-entry{break-inside:avoid}}</style></head><body class="bg-slate-100 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto mb-4 flex justify-end no-print"><button onclick="window.print()" class="bg-sky-600 text-white px-4 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button></div><div class="max-w-4xl mx-auto mb-4 bg-white border border-slate-200 rounded-xl p-4 no-print"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-slate-800 text-sm">Filter Revisions</h2><button type="button" onclick="resetRevisionFilters()" class="text-xs font-semibold text-sky-700 hover:underline">Clear filters</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold text-slate-600">Filter by subject<select id="filterSubject" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All subjects</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by grade<select id="filterGrade" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All grades</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by teacher<select id="filterTeacher" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All teachers</option></select></label></div><p id="filterCount" class="text-xs text-slate-500 mt-3"></p></div><div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">${body}</div><div id="mediaModal" class="fixed inset-0 z-50 bg-slate-950/85 hidden items-center justify-center p-4"><div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden"><div class="bg-slate-900 text-white p-3 flex justify-between"><span id="modalTitle" class="text-sm font-semibold">Attachment Preview</span><button onclick="closeMediaModal()" class="px-3">✕</button></div><div id="modalBody" class="p-4 overflow-auto flex-1 bg-slate-950/40 flex items-center justify-center"></div></div></div><script>const embeddedMedia=${JSON.stringify(allMedia)};const revisionFilterOptions=${JSON.stringify(filterOptions)};function populateRevisionFilter(id,values,label){const select=document.getElementById(id);values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);});}populateRevisionFilter('filterSubject',revisionFilterOptions.subjects);populateRevisionFilter('filterGrade',revisionFilterOptions.grades);populateRevisionFilter('filterTeacher',revisionFilterOptions.teachers);function applyRevisionFilters(){const subject=document.getElementById('filterSubject').value.toLowerCase(),grade=document.getElementById('filterGrade').value.toLowerCase(),teacher=document.getElementById('filterTeacher').value.toLowerCase();let shown=0;document.querySelectorAll('.revision-entry').forEach(card=>{const ok=(!subject||(card.dataset.subject||'').toLowerCase()===subject)&&(!grade||(card.dataset.grade||'').toLowerCase()===grade)&&(!teacher||(card.dataset.teacher||'').toLowerCase()===teacher);card.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('filterCount').textContent='Showing '+shown+' of '+document.querySelectorAll('.revision-entry').length+' revisions';}function resetRevisionFilters(){['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).value='');applyRevisionFilters();}['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).addEventListener('change',applyRevisionFilters));applyRevisionFilters();function openMediaModal(id){const f=embeddedMedia.find(x=>x.id===id);if(!f)return;document.getElementById('modalTitle').textContent=f.name;const b=document.getElementById('modalBody');b.innerHTML='';if(f.type==='image')b.innerHTML='<img class="max-h-[75vh] max-w-full object-contain" src="'+f.dataUrl+'">';else if(f.type==='video')b.innerHTML='<video controls autoplay class="max-h-[75vh] max-w-full"><source src="'+f.dataUrl+'" type="'+f.mimeType+'"></video>';else if(f.type==='audio')b.innerHTML='<audio controls autoplay class="w-full"><source src="'+f.dataUrl+'" type="'+f.mimeType+'"></audio>';else if(f.type==='pdf'||f.type==='html')b.innerHTML='<iframe class="w-full h-[75vh] bg-white" src="'+f.dataUrl+'"></iframe>';else b.textContent='Preview is not available for this file type.';const m=document.getElementById('mediaModal');m.classList.remove('hidden');m.classList.add('flex');}function closeMediaModal(){const m=document.getElementById('mediaModal');m.classList.add('hidden');m.classList.remove('flex');document.getElementById('modalBody').innerHTML='';}document.getElementById('mediaModal').addEventListener('click',e=>{if(e.target.id==='mediaModal')closeMediaModal();});<\/script></body></html>`;
+      const modalAndScript = getStandaloneModalHTMLAndScript(safeJsonForScript(previewMediaRegistry));
+      const full=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Revisions Reports Collection - Elkheta</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@media print{.no-print{display:none!important}.revision-entry{break-inside:avoid}}</style></head><body class="bg-slate-100 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto mb-4 flex justify-end no-print"><button onclick="window.print()" class="bg-sky-600 text-white px-4 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button></div><div class="max-w-4xl mx-auto mb-4 bg-white border border-slate-200 rounded-xl p-4 no-print"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-slate-800 text-sm">Filter Revisions</h2><button type="button" onclick="resetRevisionFilters()" class="text-xs font-semibold text-sky-700 hover:underline">Clear filters</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold text-slate-600">Filter by subject<select id="filterSubject" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All subjects</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by grade<select id="filterGrade" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All grades</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by teacher<select id="filterTeacher" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All teachers</option></select></label></div><p id="filterCount" class="text-xs text-slate-500 mt-3"></p></div><div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">${body}</div>${modalAndScript}<script>const revisionFilterOptions=${safeJsonForScript(filterOptions)};function populateRevisionFilter(id,values){const select=document.getElementById(id);values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);});}populateRevisionFilter('filterSubject',revisionFilterOptions.subjects);populateRevisionFilter('filterGrade',revisionFilterOptions.grades);populateRevisionFilter('filterTeacher',revisionFilterOptions.teachers);function applyRevisionFilters(){const subject=document.getElementById('filterSubject').value.toLowerCase(),grade=document.getElementById('filterGrade').value.toLowerCase(),teacher=document.getElementById('filterTeacher').value.toLowerCase();let shown=0;document.querySelectorAll('.revision-entry').forEach(card=>{const ok=(!subject||(card.dataset.subject||'').toLowerCase()===subject)&&(!grade||(card.dataset.grade||'').toLowerCase()===grade)&&(!teacher||(card.dataset.teacher||'').toLowerCase()===teacher);card.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('filterCount').textContent='Showing '+shown+' of '+document.querySelectorAll('.revision-entry').length+' revisions';}function resetRevisionFilters(){['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).value='');applyRevisionFilters();}['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).addEventListener('change',applyRevisionFilters));applyRevisionFilters();<\/script></body></html>`;
       const blob=new Blob([full],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Revisions_Reports_Collection_'+new Date().toISOString().split('T')[0]+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
 
-    // Download Standalone Self-contained HTML file
     function downloadReport() {
-      if(currentTab==='revision'){downloadRevisionCollection();return;}
+      if (currentTab === 'final_tracking') { downloadFinalTrackingReport(); return; }
+      if (currentTab === 'revision') { downloadRevisionCollection(); return; }
+      previewMediaRegistry = {};
       const reportBodyContent = generateReportHTMLString(true);
       const subject = document.getElementById('subject').value || 'Report';
-      const cleanFileName = (currentTab === 'teacher' ? 'Course_Assessment_' : currentTab === 'revision' ? 'Revisions_Report_' : 'Quality_Report_') + 
+      const cleanFileName = (currentTab === 'teacher' ? 'Course_Assessment_' : 'Quality_Report_') + 
                             subject.replace(/[^a-zA-Z0-9]/g, '_') + '_' + 
                             new Date().toISOString().split('T')[0] + '.html';
 
-      const serializedMedia = JSON.stringify(mediaFiles);
+      const modalAndScript = getStandaloneModalHTMLAndScript(safeJsonForScript(previewMediaRegistry));
 
       const fullHTMLDocument = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${currentTab === 'teacher' ? 'Course Assessment Report' : currentTab === 'revision' ? 'Revisions Report' : 'Quality Report'} - Elkheta</title>
+  <title>${currentTab === 'teacher' ? 'Course Assessment Report' : 'Quality Report'} - Elkheta</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -949,74 +2460,7 @@
   <div class="max-w-4xl w-full rounded-2xl shadow-xl overflow-hidden border border-slate-200 bg-white">
     ${reportBodyContent}
   </div>
-
-  <!-- Standalone Interactive Modal -->
-  <div id="mediaModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-800">
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
-        <div class="flex items-center gap-2.5 truncate">
-          <i id="modalIcon" class="fa-solid fa-eye text-sky-400"></i>
-          <span id="modalTitle" class="text-sm font-semibold truncate">Media Preview</span>
-        </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-800">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div id="modalBody" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950/50 min-h-[300px]"></div>
-    </div>
-  </div>
-
-  <script>
-    const embeddedMedia = ${serializedMedia};
-
-    function openMediaModal(fileId) {
-      const file = embeddedMedia.find(m => m.id === fileId);
-      if (!file) return;
-
-      const modal = document.getElementById('mediaModal');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalIcon = document.getElementById('modalIcon');
-      const modalBody = document.getElementById('modalBody');
-
-      modalTitle.textContent = file.name;
-      modalBody.innerHTML = '';
-
-      if (file.type === 'image') {
-        modalIcon.className = "fa-solid fa-file-image text-emerald-400";
-        modalBody.innerHTML = '<img src="' + file.dataUrl + '" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg shadow-lg">';
-      } else if (file.type === 'audio') {
-        modalIcon.className = "fa-solid fa-file-audio text-amber-400";
-        modalBody.innerHTML = '<div class="bg-white p-6 rounded-2xl w-full max-w-md shadow-xl text-center space-y-4">' +
-          '<div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-headphones"></i></div>' +
-          '<p class="text-sm font-bold text-slate-800">' + file.name + '</p>' +
-          '<audio controls autoplay class="w-full"><source src="' + file.dataUrl + '" type="' + file.mimeType + '"></audio>' +
-        '</div>';
-      } else if (file.type === 'video') {
-        modalIcon.className = "fa-solid fa-file-video text-rose-400";
-        modalBody.innerHTML = '<video controls autoplay class="max-h-[75vh] w-auto max-w-full rounded-xl shadow-xl bg-black">' +
-          '<source src="' + file.dataUrl + '" type="' + file.mimeType + '">' +
-        '</video>';
-      } else if (file.type === 'pdf') {
-        modalIcon.className = "fa-solid fa-file-pdf text-red-400";        modalBody.innerHTML = '<iframe src="' + file.dataUrl + '#toolbar=1" class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white"></iframe>';
-      } else if (file.type === 'html') {
-        modalIcon.className = "fa-solid fa-file-code text-sky-400";
-        modalBody.innerHTML = '<iframe src="' + file.dataUrl + '" class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white" sandbox="allow-scripts allow-same-origin"></iframe>';
-      }
-
-      modal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('mediaModal');
-      const modalBody = document.getElementById('modalBody');
-      modalBody.innerHTML = '';
-      modal.classList.add('hidden');
-    }
-
-    document.getElementById('mediaModal').addEventListener('click', (e) => {
-      if (e.target.id === 'mediaModal') closeModal();
-    });
-  <\/script>
+  ${modalAndScript}
 </body>
 </html>`;
 
