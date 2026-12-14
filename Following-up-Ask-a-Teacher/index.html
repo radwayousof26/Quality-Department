@@ -22,65 +22,111 @@
 <section class="panel codepanel">
   <div class="head">
     <div>
-      <h3>🔎 كود فحص محادثة واحدة</h3>
-      <p>انسخي الكود والصقيه في Console داخل صفحة Ask Teacher Answer بعد تسجيل الدخول. الفحص يقرأ المحادثة رقم 54619 فقط ولا يعيد استخراج كل المحادثات.</p>
+      <h3>🔎 كود فحص محادثات اليوم</h3>
+      <p>انسخي الكود والصقيه في Console داخل صفحة Ask Teacher Answer بعد تسجيل الدخول. يفحص أول 200 محادثة في كل حالة بحثًا عن المحادثات المنشأة أو المحدّثة اليوم.</p>
     </div>
-    <span class="chip">🧪 فحص فقط — لا يحفظ بيانات</span>
+    <span class="chip">📅 فحص اليوم — دون تخزين</span>
   </div>
   <textarea id="diagnosticCode" readonly spellcheck="false" rows="5" aria-label="كود فحص المحادثة">(async () => {
-  const conversationId = 54619;
-  const response = await fetch(
-    "/nova-vendor/ask-teacher-answer/conversations/" + conversationId,
-    { credentials: "same-origin", headers: { "Accept": "application/json" } }
-  );
+  const statuses = ["pending", "reopened", "answered", "resolved"];
+  const cairoDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
 
-  if (!response.ok) {
-    throw new Error("فشل تحميل المحادثة: HTTP " + response.status);
-  }
+  function parsePage(raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.props) return parsed.props;
+    } catch (_) {}
 
-  const result = await response.json();
-  const conversation = result &amp;&amp; result.conversation;
-
-  if (!conversation) {
-    console.log("الاستجابة:", JSON.stringify(result, null, 2));
-    throw new Error("لم أجد conversation داخل الاستجابة.");
-  }
-
-  function summarize(value, depth) {
-    if (value === null) return null;
-    if (depth > 6) return "[تم إيقاف العرض عند هذا العمق]";
-
-    if (Array.isArray(value)) {
-      return {
-        type: "array",
-        length: value.length,
-        firstItems: value.slice(0, 2).map(item => summarize(item, depth + 1))
-      };
+    const doc = new DOMParser().parseFromString(raw, "text/html");
+    const node = doc.querySelector('script[type="application/json"][data-page="app"]');
+    if (node) {
+      const parsed = JSON.parse(node.textContent);
+      if (parsed && parsed.props) return parsed.props;
     }
 
-    if (typeof value === "object") {
-      const fields = {};
-      for (const [key, child] of Object.entries(value)) {
-        fields[key] = summarize(child, depth + 1);
+    throw new Error("تعذر قراءة بيانات صفحة المحادثات من استجابة الموقع.");
+  }
+
+  function toCairoDate(value) {
+    if (!value) return "";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo",
+      year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(d);
+  }
+
+  const allToday = [];
+  console.log("تاريخ اليوم بتوقيت القاهرة:", cairoDate);
+
+  for (const status of statuses) {
+    const url = new URL("/admin/ask-teacher-answer", location.origin);
+    url.searchParams.set("status", status);
+    url.searchParams.set("page", "1");
+    url.searchParams.set("per_page", "200");
+
+    const response = await fetch(url.toString(), {
+      credentials: "same-origin",
+      headers: {
+        "Accept": "text/html, application/xhtml+xml",
+        "X-Requested-With": "XMLHttpRequest"
       }
-      return { type: "object", fields };
+    });
+
+    if (!response.ok) {
+      console.error("تعذر فحص الحالة " + status + ": HTTP " + response.status);
+      continue;
     }
 
-    if (typeof value === "string" &amp;&amp; value.length > 160) {
-      return value.slice(0, 160) + "… [طول النص: " + value.length + "]";
+    const props = parsePage(await response.text());
+    const conversations = props.conversations || [];
+    const pagination = props.pagination || {};
+
+    console.log("الحالة:", status, "| عدد نتائج الصفحة:", conversations.length,
+      "| إجمالي الصفحات:", pagination.last_page,
+      "| الإجمالي:", pagination.total);
+
+    if (conversations[0]) {
+      console.log("حقول أول محادثة في " + status + ":", Object.keys(conversations[0]));
+      console.log("عينة تواريخ:", conversations.slice(0, 3).map(c => ({
+        id: c.id,
+        status: c.status,
+        created_at: c.created_at,
+        created_cairo: toCairoDate(c.created_at),
+        updated_at: c.updated_at,
+        updated_cairo: toCairoDate(c.updated_at),
+        latest_question: c.latest_question
+          ? { id: c.latest_question.id, created_at: c.latest_question.created_at }
+          : null
+      })));
     }
 
-    return value;
+    for (const c of conversations) {
+      const createdDate = toCairoDate(c.created_at);
+      const updatedDate = toCairoDate(c.updated_at);
+      if (createdDate === cairoDate || updatedDate === cairoDate) {
+        allToday.push({
+          id: c.id,
+          status: c.status || status,
+          created_at: c.created_at,
+          updated_at: c.updated_at,
+          created_today: createdDate === cairoDate,
+          updated_today: updatedDate === cairoDate
+        });
+      }
+    }
   }
 
-  console.log("فحص منظم للمحادثة رقم " + conversationId);
-  console.log("الحقول الرئيسية:", Object.keys(conversation));
-  console.log("remaining_count:", result.remaining_count);
-  console.log(JSON.stringify(summarize(conversation, 0), null, 2));
-  console.log("انتهى الفحص. لم يتم حفظ الردود أو رفعها إلى قاعدة بيانات.");
+  console.log("المحادثات التي أُنشئت أو حُدّثت اليوم في أول صفحة من كل حالة:", allToday.length);
+  console.table(allToday);
+  console.log("هذا فحص لقوائم الموقع فقط؛ لم يتم حفظ أي محادثة أو رد.");
 })();</textarea>
   <div class="uploadfoot">
-    <div class="status">الكود يعرض مفاتيح الأسئلة والرسائل وأول مثالين من كل قائمة، دون حفظ أي بيانات.</div>
+    <div class="status">يعرض أعداد النتائج وتواريخها، ويطبع أرقام المحادثات التي ظهرت اليوم في أول صفحة من كل حالة.</div>
     <div class="actions">
       <button class="btn main" id="copyDiagnosticCodeBtn">📋 نسخ كود الفحص</button>
     </div>
