@@ -28,15 +28,59 @@
     <span class="chip">🧪 فحص فقط — لا يحفظ بيانات</span>
   </div>
   <textarea id="diagnosticCode" readonly spellcheck="false" rows="5" aria-label="كود فحص المحادثة">(async () => {
-  const r = await fetch(
-    "/nova-vendor/ask-teacher-answer/conversations/54619",
-    { credentials: "same-origin" }
+  const conversationId = 54619;
+  const response = await fetch(
+    "/nova-vendor/ask-teacher-answer/conversations/" + conversationId,
+    { credentials: "same-origin", headers: { "Accept": "application/json" } }
   );
-  const data = await r.json();
-  console.log("نتيجة فحص المحادثة:", data);
+
+  if (!response.ok) {
+    throw new Error("فشل تحميل المحادثة: HTTP " + response.status);
+  }
+
+  const result = await response.json();
+  const conversation = result &amp;&amp; result.conversation;
+
+  if (!conversation) {
+    console.log("الاستجابة:", JSON.stringify(result, null, 2));
+    throw new Error("لم أجد conversation داخل الاستجابة.");
+  }
+
+  function summarize(value, depth) {
+    if (value === null) return null;
+    if (depth > 6) return "[تم إيقاف العرض عند هذا العمق]";
+
+    if (Array.isArray(value)) {
+      return {
+        type: "array",
+        length: value.length,
+        firstItems: value.slice(0, 2).map(item => summarize(item, depth + 1))
+      };
+    }
+
+    if (typeof value === "object") {
+      const fields = {};
+      for (const [key, child] of Object.entries(value)) {
+        fields[key] = summarize(child, depth + 1);
+      }
+      return { type: "object", fields };
+    }
+
+    if (typeof value === "string" &amp;&amp; value.length > 160) {
+      return value.slice(0, 160) + "… [طول النص: " + value.length + "]";
+    }
+
+    return value;
+  }
+
+  console.log("فحص منظم للمحادثة رقم " + conversationId);
+  console.log("الحقول الرئيسية:", Object.keys(conversation));
+  console.log("remaining_count:", result.remaining_count);
+  console.log(JSON.stringify(summarize(conversation, 0), null, 2));
+  console.log("انتهى الفحص. لم يتم حفظ الردود أو رفعها إلى قاعدة بيانات.");
 })();</textarea>
   <div class="uploadfoot">
-    <div class="status">بعد تشغيل الكود، أرسلي صورة النتيجة التي تظهر في Console.</div>
+    <div class="status">الكود يعرض مفاتيح الأسئلة والرسائل وأول مثالين من كل قائمة، دون حفظ أي بيانات.</div>
     <div class="actions">
       <button class="btn main" id="copyDiagnosticCodeBtn">📋 نسخ كود الفحص</button>
     </div>
