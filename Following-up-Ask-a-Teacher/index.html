@@ -173,10 +173,11 @@ function renderToday(){
       [...state.todaySubjects].sort((a,b)=>b.messages-a.messages).map(x=>'<tr><td><b>'+safe(x.subjectName)+'</b></td><td class="num">'+fmt(x.messages)+'</td></tr>').join('')+
       '</tbody></table>'
     :'<div class="empty">لم يتم تحميل تقرير رسائل المواد.</div>';
-  $('todayResponseCountLabel').textContent=fmt(state.todayResponseDetails.length)+' شات';
-  $('todayResponsesTable').innerHTML=state.todayResponseDetails.length
+  const filteredResponseDetails=state.todayResponseDetails.filter(x=>!term||x.employeeName.toLowerCase().includes(term)||String(x.employeeId).toLowerCase().includes(term));
+  $('todayResponseCountLabel').textContent=fmt(filteredResponseDetails.length)+' شات';
+  $('todayResponsesTable').innerHTML=filteredResponseDetails.length
     ?'<table><thead><tr><th>الموظف</th><th>رقم الشات</th><th>المادة</th><th>رسالة الطالب</th><th>أول رد بشري</th><th>زمن الانتظار</th></tr></thead><tbody>'+
-      state.todayResponseDetails.map(x=>'<tr><td><b>'+safe(x.employeeName)+'</b></td><td class="num">'+safe(x.chatId)+'</td><td>'+safe(x.subjectName)+'</td><td>'+cairoDateTime(x.studentAt)+'</td><td>'+cairoDateTime(x.answerAt)+'</td><td class="num"><b>'+responseTimeLabel(x.minutes)+'</b></td></tr>').join('')+
+      filteredResponseDetails.map(x=>'<tr><td><b>'+safe(x.employeeName)+'</b></td><td class="num">'+safe(x.chatId)+'</td><td>'+safe(x.subjectName)+'</td><td>'+cairoDateTime(x.studentAt)+'</td><td>'+cairoDateTime(x.answerAt)+'</td><td class="num"><b>'+responseTimeLabel(x.minutes)+'</b></td></tr>').join('')+
       '</tbody></table>'
     :'<div class="empty">لم يتم تحميل تفاصيل زمن الرد، أو لم تتوفر رسالة طالب سابقة يمكن القياس منها.</div>';
 }
