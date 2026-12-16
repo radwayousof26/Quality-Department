@@ -224,7 +224,7 @@ function renderToday(){
   }
   const hasReplyLog=state.todayReplyDetails.length>0;
   let employees;
-  if(hasReplyLog&&(activeSubject!=='all'||term)){
+  if(hasReplyLog&&(activeSubject!=='all'||activeEmployee!=='all'||chatTerm)){
     const grouped=new Map();
     replyRows.forEach(x=>{
       const key=String(x.employeeId);
