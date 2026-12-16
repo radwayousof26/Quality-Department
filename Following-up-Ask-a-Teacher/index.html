@@ -408,6 +408,12 @@ async function loadGoogleSheetData(){
     localStorage.setItem('askTeacherSheetsWebAppUrl',endpoint);
   }
   endpoint = endpoint.trim();
+  let accessToken = localStorage.getItem('askTeacherSheetsAccessToken') || '';
+  if(!accessToken){
+    accessToken = (prompt('أدخلي رمز الحماية الذي حفظتِه في Apps Script:') || '').trim();
+    if(!accessToken)return;
+    localStorage.setItem('askTeacherSheetsAccessToken',accessToken);
+  }
   const endpointBase=endpoint.split('?')[0];
   if(!endpoint.startsWith('https://script.google.com/macros/s/')||!endpointBase.endsWith('/exec')||/\s/.test(endpoint)){
     throw new Error('رابط Apps Script غير صحيح. استخدمي رابط النشر الذي ينتهي بـ /exec.');
@@ -421,10 +427,16 @@ async function loadGoogleSheetData(){
     window[callback]=data=>{cleanup();resolve(data);};
     script.onerror=()=>{cleanup();reject(new Error('تعذر فتح رابط Google Sheets. راجعي رابط النشر وصلاحيات القراءة.'));};
     const base=endpoint.split('?')[0];
-    script.src=base+'?action=read&callback='+encodeURIComponent(callback)+'&_='+Date.now();
+    script.src=base+'?action=read&token='+encodeURIComponent(accessToken)+'&callback='+encodeURIComponent(callback)+'&_='+Date.now();
     document.head.appendChild(script);
   });
-  if(!payload||!payload.ok)throw new Error(payload?.message||'لم تصل بيانات صحيحة من Google Sheets.');
+  if(!payload||!payload.ok){
+    if(payload?.message==='Unauthorized'){
+      localStorage.removeItem('askTeacherSheetsAccessToken');
+      throw new Error('رمز الحماية غير صحيح. اضغطي تحديث بيانات Google Sheets مرة أخرى وأدخلي الرمز الصحيح.');
+    }
+    throw new Error(payload?.message||'لم تصل بيانات صحيحة من Google Sheets.');
+  }
   state.daily=(payload.daily||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),chats:Number(x.chats)||0,replies:Number(x.replies)||0}));
   state.summary=(payload.summary||[]).map(x=>({employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),uniqueChats:Number(x.uniqueChats)||0,replies:Number(x.replies)||0,activeDays:Number(x.activeDays)||0,avgChats:Number(x.avgChats)||0,avgReplies:Number(x.avgReplies)||0,dailyChatOccurrences:Number(x.dailyChatOccurrences)||0}));
   state.details=(payload.details||[]).map(x=>({chatId:String(x.chatId||''),subjectName:String(x.subjectName||'غير محددة'),grade:String(x.grade||'غير محدد'),date:String(x.date||''),time:String(x.replyAt||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),messageId:String(x.messageId||''),questionId:String(x.questionId||''),subjectId:String(x.subjectId||'')}));
