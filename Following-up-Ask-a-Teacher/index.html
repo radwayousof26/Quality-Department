@@ -408,7 +408,8 @@ async function loadGoogleSheetData(){
     localStorage.setItem('askTeacherSheetsWebAppUrl',endpoint);
   }
   endpoint = endpoint.trim();
-  if(!/^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[^\\s]+\\/exec(?:\\?.*)?$/.test(endpoint)){
+  const endpointBase=endpoint.split('?')[0];
+  if(!endpoint.startsWith('https://script.google.com/macros/s/')||!endpointBase.endsWith('/exec')||/\s/.test(endpoint)){
     throw new Error('رابط Apps Script غير صحيح. استخدمي رابط النشر الذي ينتهي بـ /exec.');
   }
   const payload = await new Promise((resolve,reject)=>{
