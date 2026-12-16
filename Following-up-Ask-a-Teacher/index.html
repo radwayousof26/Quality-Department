@@ -245,13 +245,31 @@ function renderToday(){
     :'<div class="empty">لم يتم تحميل تقرير حالات اليوم.</div>';
 
   const subjectRows=state.todaySubjects.filter(subjectMatches).sort((a,b)=>b.messages-a.messages||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.subjectName).localeCompare(String(b.subjectName),'ar'));
-  const allMessages=subjectRows.reduce((sum,x)=>sum+x.messages,0);
-  $('todaySubjectCountLabel').textContent=fmt(subjectRows.length)+' صف/مادة';
-  $('todaySubjectsTable').innerHTML=subjectRows.length
-    ?'<table><thead><tr><th>الصف الدراسي</th><th>المادة</th><th>رسائل الطلاب اليوم</th><th>نسبة الرسائل</th><th>المقارنة</th></tr></thead><tbody>'+
-      subjectRows.map(x=>'<tr><td>'+safe(x.grade)+'</td><td><b>'+safe(x.subjectName)+'</b></td><td class="num"><b>'+fmt(x.messages)+'</b></td><td class="num">'+(allMessages?Math.round(x.messages/allMessages*100):0)+'%</td><td><div class="track" style="min-width:90px"><div class="fill" style="width:'+(allMessages?Math.max(2,x.messages/allMessages*100):0)+'%"></div></div></td></tr>').join('')+
-      '</tbody></table>'
-    :'<div class="empty">لم يتم تحميل بيانات مقارنة المواد أو لا توجد نتائج مطابقة.</div>';
+  const incomingByKey=new Map(subjectRows.map(x=>[subjectKey(x),x.messages]));
+  const compareGroups=new Map();
+  replyRows.forEach(x=>{
+    const key=subjectKey(x);
+    if(!compareGroups.has(key))compareGroups.set(key,{grade:x.grade||'غير محدد',subjectName:x.subjectName||'غير محددة',employees:new Map(),totalReplies:0});
+    const group=compareGroups.get(key),emp=String(x.employeeId);
+    if(!group.employees.has(emp))group.employees.set(emp,{employeeId:emp,employeeName:x.employeeName||'غير معروف',replies:0,chats:new Set()});
+    const item=group.employees.get(emp);item.replies++;item.chats.add(String(x.chatId));group.totalReplies++;
+  });
+  const compareRows=[...compareGroups.entries()].map(([key,g])=>{
+    const staff=[...g.employees.values()].sort((a,b)=>b.replies-a.replies);
+    const highest=staff.length?staff[0].replies:0;
+    const leaders=staff.filter(x=>x.replies===highest);
+    return {key,grade:g.grade,subjectName:g.subjectName,totalReplies:g.totalReplies,incoming:incomingByKey.get(key)||0,staff,leaders};
+  }).sort((a,b)=>b.totalReplies-a.totalReplies||b.incoming-a.incoming);
+  $('todaySubjectCountLabel').textContent=fmt(Math.max(subjectRows.length,compareRows.length))+' صف/مادة';
+  $('todaySubjectsTable').innerHTML=(compareRows.length||subjectRows.length)
+    ?'<table><thead><tr><th>الصف الدراسي</th><th>المادة</th><th>رسائل الطلاب</th><th>ردود الموظفين</th><th>عدد الموظفين</th><th>الأكثر ردًا</th><th>مقارنة الفريق داخل المادة</th></tr></thead><tbody>'+
+      [...new Set([...compareRows.map(x=>x.key),...subjectRows.map(subjectKey)])].map(key=>{
+        const x=compareRows.find(y=>y.key===key),incoming=incomingByKey.get(key)||0;
+        if(!x){const base=subjectRows.find(y=>subjectKey(y)===key);return '<tr><td>'+safe(base.grade)+'</td><td><b>'+safe(base.subjectName)+'</b></td><td class="num">'+fmt(incoming)+'</td><td class="num">—</td><td>—</td><td>—</td><td>لا توجد ردود موظفين مسجلة</td></tr>'}
+        const leader=x.leaders.length===1?'<span class="leader">👤 '+safe(x.leaders[0].employeeName)+' ('+fmt(x.leaders[0].replies)+')</span>':x.leaders.length>1?'<span class="chip">تعادل بين '+x.leaders.map(y=>safe(y.employeeName)).join(' و ')+'</span>':'—';
+        return '<tr><td>'+safe(x.grade)+'</td><td><b>'+safe(x.subjectName)+'</b></td><td class="num">'+fmt(incoming)+'</td><td class="num"><b>'+fmt(x.totalReplies)+'</b></td><td class="num">'+fmt(x.staff.length)+'</td><td>'+leader+'</td><td>'+x.staff.map(y=>'<span class="chip">👤 '+safe(y.employeeName)+': '+fmt(y.replies)+' رد / '+fmt(y.chats.size)+' شات</span>').join(' ')+'</td></tr>';
+      }).join('')+'</tbody></table>'
+    :'<div class="empty">'+(state.todayReplyDetails.length||state.todaySubjects.length?'لا توجد نتائج مطابقة للفلاتر الحالية.':'ارفعي ملف ردود الموظفين وسجل رسائل الطلاب لعرض مقارنة المواد.')+'</div>';
 
   $('todayChatCountLabel').textContent=fmt(replyRows.length)+' رد';
   $('todayChatLogsTable').innerHTML=replyRows.length
