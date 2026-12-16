@@ -11,7 +11,7 @@
 .today-filters{grid-template-columns:minmax(190px,1.1fr) minmax(190px,1.1fr) minmax(190px,1.2fr) minmax(190px,1fr) auto;align-items:end}.today-filters .btn{min-height:42px}.today-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.today-tab{border:1px solid #e9dda4;border-radius:11px;background:#fff;padding:10px 14px;font-weight:800;cursor:pointer}.today-tab.active{background:var(--y);border-color:var(--y)}@media(max-width:850px){.today-filters{grid-template-columns:1fr 1fr}}@media(max-width:560px){.today-filters{grid-template-columns:1fr}.today-tabs .today-tab{flex:1 1 44%}}.codepanel{border:1px solid #e5d27a;background:linear-gradient(180deg,#fff,#fffdf2)}#consoleCode{width:100%;direction:ltr;text-align:left;white-space:pre;overflow:auto;resize:vertical;min-height:155px;max-height:360px;padding:13px;border:1px solid #ddd29b;border-radius:12px;background:#252525;color:#ffe886;font:11px/1.55 Consolas,monospace;tab-size:2}.person{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;margin-left:6px;border-radius:50%;background:#fff2a3;border:1px solid #ead36b;font-size:13px;vertical-align:middle}.leader{display:inline-flex;align-items:center;gap:5px;background:#fff5bf;border:1px solid #e8d477;border-radius:30px;padding:4px 9px;font-weight:800;color:#624f00}.scope{max-width:230px;border:1px solid #e3d58d;border-radius:10px;padding:8px;background:white;font:inherit}</style>
 </head>
 <body>
-<header class="top"><div class="topin"><div class="brand"><img class="logo" src="https://elkheta.com/img/logo.e87307fb.png" alt="شعار منصة الخطة" onerror="this.style.display='none'"><div><h1>Following up "Ask a Teacher"</h1><small>EMPLOYEE PERFORMANCE • DAILY FOLLOW-UP</small></div></div><div class="actions"><a class="btn" href="https://elkheta.org/admin/ask-teacher-answer" target="_blank" rel="noopener">🌐 فتح لوحة الشات</a><button class="btn" id="exportBtn">⬇️ تصدير العرض</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand"><img class="logo" src="https://elkheta.com/img/logo.e87307fb.png" alt="شعار منصة الخطة" onerror="this.style.display='none'"><div><h1>Following up "Ask a Teacher"</h1><small>EMPLOYEE PERFORMANCE • DAILY FOLLOW-UP</small></div></div><div class="actions"><a class="btn" href="https://elkheta.org/admin/ask-teacher-answer" target="_blank" rel="noopener">🌐 فتح لوحة الشات</a><button class="btn main" id="sheetSyncBtn">↻ تحديث بيانات Google Sheets</button><button class="btn" id="exportBtn">⬇️ تصدير العرض</button></div></div></header>
 <main class="wrap">
 <section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>راجعي نشاط كل موظف يوميًا وشهريًا، قارني عدد الشاتات الفريدة بعدد الردود، وابحثي في سجلات المحادثات وافتحي الشات الأصلي مباشرة.</p><div class="note">🔒 الكود يجلب آخر 30 يومًا مباشرةً من المنصة وقت التشغيل، ولا يستخدم قاعدة بيانات محلية ولا يحفظ الردود.</div></section>
 <section class="panel codepanel">
@@ -397,6 +397,54 @@ function switchTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.t
 async function importSelected(){const chosen=[['daily',$('dailyFile').files[0]],['summary',$('summaryFile').files[0]],['details',$('detailsFile').files[0]]].filter(x=>x[1]);if(!chosen.length){toast('اختاري ملفًا واحدًا على الأقل.');return}let total=0;for(const [k,file] of chosen){if(file.size>100*1024*1024)throw Error('الملف أكبر من 100 ميجابايت');const parsed=parseCSV(await file.text(),file.name);if(parsed.kind!==k)throw Error('الملف المختار لا يطابق نوع البطاقة: '+file.name);state[k]=parsed.rows;state.files[k]=file.name;$(k+'Name').textContent='✅ '+file.name;total+=parsed.rows.length}update();$('importBadge').textContent='✅ البيانات محمّلة';$('uploadStatus').textContent='تم استيراد '+fmt(total)+' صف للعرض في الجلسة الحالية فقط.';$('fileChips').innerHTML=Object.entries(state.files).map(([k,v])=>'<span class=\"chip\">'+(k==='daily'?'📅':k==='summary'?'📊':'💬')+' '+safe(v)+'</span>').join('');toast('تم عرض البيانات داخل الداشبورد')}
 function download(name,heads,rows){const q=v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"';const txt='\\uFEFF'+[heads,...rows].map(r=>r.map(q).join(',')).join('\\r\\n');const u=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('تم تنزيل التقرير')}
 function exportView(){if(!$('dailyView').classList.contains('hidden')){const d=$('day').value;const a=state.daily.filter(x=>x.date===d);download('Following_up_Daily_'+d+'.csv',['التاريخ','رقم الموظف','اسم الموظف','الشاتات الفريدة','إجمالي الردود'],a.map(x=>[x.date,x.employeeId,x.employeeName,x.chats,x.replies]))}else if(!$('summaryView').classList.contains('hidden'))download('Following_up_Period_Summary.csv',['رقم الموظف','اسم الموظف','الشاتات الفريدة طوال الفترة','مجموع الشاتات الفريدة اليومية عبر الأيام','إجمالي الردود','أيام النشاط'],state.summary.map(x=>[x.employeeId,x.employeeName,x.uniqueChats,x.dailyChatOccurrences??x.uniqueChats,x.replies,x.activeDays]));else download('Following_up_Chat_Details.csv',['رقم الشات','التاريخ','وقت الرد UTC','رقم الموظف','رقم الرسالة','رقم السؤال'],state.details.map(x=>[x.chatId,x.date,x.time,x.employeeId,x.messageId,x.questionId]))}
+
+// مزامنة تقارير Ask a Teacher من Google Sheets عبر Google Apps Script JSONP.
+const GOOGLE_SHEETS_WEB_APP_URL = '';
+async function loadGoogleSheetData(){
+  let endpoint = GOOGLE_SHEETS_WEB_APP_URL || localStorage.getItem('askTeacherSheetsWebAppUrl') || '';
+  if(!endpoint){
+    endpoint = (prompt('الصقي رابط Google Apps Script Web App الذي ينتهي بـ /exec:') || '').trim();
+    if(!endpoint)return;
+    localStorage.setItem('askTeacherSheetsWebAppUrl',endpoint);
+  }
+  endpoint = endpoint.trim();
+  if(!/^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[^\\s]+\\/exec(?:\\?.*)?$/.test(endpoint)){
+    throw new Error('رابط Apps Script غير صحيح. استخدمي رابط النشر الذي ينتهي بـ /exec.');
+  }
+  const payload = await new Promise((resolve,reject)=>{
+    const callback='__askTeacherSheetCallback_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+    const script=document.createElement('script');
+    let finished=false;
+    const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();};
+    const timer=setTimeout(()=>{cleanup();reject(new Error('انتهت مهلة الاتصال بـ Google Sheets. تحققي من نشر Apps Script كرابط Web App.'));},30000);
+    window[callback]=data=>{cleanup();resolve(data);};
+    script.onerror=()=>{cleanup();reject(new Error('تعذر فتح رابط Google Sheets. راجعي رابط النشر وصلاحيات القراءة.'));};
+    const base=endpoint.split('?')[0];
+    script.src=base+'?action=read&callback='+encodeURIComponent(callback)+'&_='+Date.now();
+    document.head.appendChild(script);
+  });
+  if(!payload||!payload.ok)throw new Error(payload?.message||'لم تصل بيانات صحيحة من Google Sheets.');
+  state.daily=(payload.daily||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),chats:Number(x.chats)||0,replies:Number(x.replies)||0}));
+  state.summary=(payload.summary||[]).map(x=>({employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),uniqueChats:Number(x.uniqueChats)||0,replies:Number(x.replies)||0,activeDays:Number(x.activeDays)||0,avgChats:Number(x.avgChats)||0,avgReplies:Number(x.avgReplies)||0,dailyChatOccurrences:Number(x.dailyChatOccurrences)||0}));
+  state.details=(payload.details||[]).map(x=>({chatId:String(x.chatId||''),subjectName:String(x.subjectName||'غير محددة'),grade:String(x.grade||'غير محدد'),date:String(x.date||''),time:String(x.replyAt||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),messageId:String(x.messageId||''),questionId:String(x.questionId||''),subjectId:String(x.subjectId||'')}));
+  state.todayEmployees=(payload.todayEmployees||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),chats:Number(x.chats)||0,replies:Number(x.replies)||0,measuredChats:Number(x.measuredChats)||0,avgResponseMinutes:x.avgResponseMinutes===''?'':Number(x.avgResponseMinutes),medianResponseMinutes:x.medianResponseMinutes===''?'':Number(x.medianResponseMinutes),totalResponseMinutes:Number(x.totalResponseMinutes)||0}));
+  state.todayStatuses=(payload.todayStatuses||[]).map(x=>({date:String(x.date||''),status:String(x.status||''),label:String(x.label||x.status||''),count:Number(x.count)||0}));
+  state.todaySubjects=(payload.todaySubjects||[]).map(x=>({date:String(x.date||''),grade:String(x.grade||'غير محدد'),subjectId:String(x.subjectId||''),subjectName:String(x.subjectName||'غير محددة'),messages:Number(x.messages)||0}));
+  state.todayResponseDetails=(payload.todayResponseDetails||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),chatId:String(x.chatId||''),grade:String(x.grade||'غير محدد'),subjectName:String(x.subjectName||'غير محددة'),studentAt:String(x.studentAt||''),answerAt:String(x.answerAt||''),minutes:Number(x.minutes)||0}));
+  state.todayReplyDetails=(payload.todayReplyDetails||[]).map(x=>({chatId:String(x.chatId||''),grade:String(x.grade||'غير محدد'),subjectId:String(x.subjectId||''),subjectName:String(x.subjectName||'غير محددة'),date:String(x.date||''),replyAt:String(x.replyAt||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),messageId:String(x.messageId||''),questionId:String(x.questionId||'')}));
+  state.todayDate=payload.today||'تقرير اليوم';
+  update();renderToday();
+  $('importBadge').textContent='☁️ متصل بـ Google Sheets';
+  $('uploadStatus').textContent='تم تحميل بيانات آخر 30 يومًا مباشرة من Google Sheets.';
+  $('todayUploadStatus').textContent='تم تحميل بيانات اليوم مباشرة من Google Sheets.';
+  $('fileChips').innerHTML='<span class="chip">☁️ مصدر البيانات: Google Sheets</span>';
+  if(payload.runLog){
+    $('todayUploadStatus').textContent+=' آخر تشغيل: '+(payload.runLog.generatedAt||'')+' — المحادثات المفحوصة: '+(payload.runLog.conversationsChecked||0)+' — الفشل: '+(payload.runLog.failedConversations||0)+'.';
+  }
+  toast('تم تحديث الداشبورد من Google Sheets.');
+}
+$('sheetSyncBtn').addEventListener('click',()=>loadGoogleSheetData().catch(e=>{console.error(e);toast(e.message||'تعذر تحميل Google Sheets');$('uploadStatus').textContent='❌ '+(e.message||'تعذر تحميل البيانات');}));
+
 $('importBtn').addEventListener('click',()=>importSelected().catch(e=>{console.error(e);$('uploadStatus').textContent='❌ '+(e.message||'تعذر استيراد البيانات');toast(e.message||'تعذر استيراد البيانات')}));
 $('importTodayBtn').addEventListener('click',()=>importTodaySelected().catch(e=>{console.error(e);$('todayUploadStatus').textContent='❌ '+(e.message||'تعذر تحميل بيانات اليوم');toast(e.message||'تعذر تحميل بيانات اليوم')}));
 $('clearTodayBtn').addEventListener('click',()=>{state.todayEmployees=[];state.todayStatuses=[];state.todaySubjects=[];state.todayResponseDetails=[];state.todayReplyDetails=[];state.todayDate='';['todayEmployeeFile','todayStatusFile','todaySubjectFile','todayResponseFile','todayReplyFile'].forEach(id=>$(id).value='');['todayEmployeeName','todayStatusName','todaySubjectName','todayResponseName','todayReplyName'].forEach(id=>$(id).textContent='لم يتم اختيار الملف');$('todayEmployeeFilter').value='all';$('todayChatFilter').value='';$('todaySubjectFilter').value='all';$('todayResponseTimeFilter').value='all';$('todayUploadStatus').textContent='تم مسح اختيارات ملفات اليوم.';renderToday()});
@@ -412,4 +460,5 @@ $('todayConsoleCode').value="(async () => {\n  const STATUSES = [\"pending\", \"
 $('copyTodayCodeBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('todayConsoleCode').value);toast('تم نسخ كود اليوم. الصقيه في Console داخل elkheta.org.')}catch(e){$('todayConsoleCode').focus();$('todayConsoleCode').select();toast('حددي كود اليوم وانسخيه باستخدام Ctrl+C.')}});
 $('downloadTodayCodeBtn').addEventListener('click',()=>{const blob=new Blob([$('todayConsoleCode').value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Following_up_Today_Only.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});
 $('copyCodeBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('consoleCode').value);toast('تم نسخ الكود. الصقيه في Console داخل elkheta.org.')}catch(e){$('consoleCode').focus();$('consoleCode').select();toast('حددي الكود وانسخيه باستخدام Ctrl+C.')}});$('downloadCodeBtn').addEventListener('click',()=>{const blob=new Blob([$('consoleCode').value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Following_up_Export_Three_Reports.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});$('subjectScope').addEventListener('change',renderSubjects);update();renderToday();
+if(GOOGLE_SHEETS_WEB_APP_URL||localStorage.getItem('askTeacherSheetsWebAppUrl')){setTimeout(()=>loadGoogleSheetData().catch(e=>{console.warn('Google Sheets sync:',e.message);}),700);}
 </script></body></html>
