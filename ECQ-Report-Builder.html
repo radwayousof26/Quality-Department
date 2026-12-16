@@ -39,7 +39,7 @@
         <div>
           <h1 class="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <span>ECQ Report Builder</span>
-            <span class="text-xs bg-sky-100 text-sky-800 font-medium px-2 py-0.5 rounded-full border border-sky-200">v1.6</span>
+            <span class="text-xs bg-sky-100 text-sky-800 font-medium px-2 py-0.5 rounded-full border border-sky-200">v1.8</span>
           </h1>
           <p class="text-xs text-slate-500">Elkheta Educational Content Quality</p>
         </div>
@@ -92,14 +92,28 @@
       <form id="reportForm" oninput="updateLivePreview()" class="space-y-5">
         
         <div id="standardTopFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div id="reportedByFieldContainer">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Reported By</label>
-            <input type="text" id="reportedBy" dir="auto" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="e.g. Quality Assurance Team">
+          <!-- Reported By (Multi-person + Photo / Male-Female Avatar) -->
+          <div id="reportedByFieldContainer" class="sm:col-span-2 p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Reported By (Multiple Allowed)</label>
+              <button type="button" onclick="addPersonToList('stdReportedBy')" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 px-2.5 py-1 rounded-lg shadow-xs flex items-center gap-1">
+                <i class="fa-solid fa-user-plus"></i> Add Person
+              </button>
+            </div>
+            <div id="stdReportedByList" class="space-y-2"></div>
           </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Created By</label>
-            <input type="text" id="createdBy" dir="auto" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="e.g. Ahmed Mostafa">
+
+          <!-- Created By (Multi-person + Photo / Male-Female Avatar) -->
+          <div class="sm:col-span-2 p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Created By (Multiple Allowed)</label>
+              <button type="button" onclick="addPersonToList('stdCreatedBy')" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 px-2.5 py-1 rounded-lg shadow-xs flex items-center gap-1">
+                <i class="fa-solid fa-user-plus"></i> Add Person
+              </button>
+            </div>
+            <div id="stdCreatedByList" class="space-y-2"></div>
           </div>
+
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Report Date</label>
             <input type="date" id="reportDate" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
@@ -114,19 +128,29 @@
           </div>
         </div>
 
-        <!-- QUALITY REPORT OPTIONAL DETAILS -->
+        <!-- QUALITY REPORT OPTIONAL DETAILS (Multi-person + Photo / Male-Female Avatar) -->
         <div id="qualityReportDetailsSection" class="hidden p-4 bg-purple-50/60 rounded-xl border border-purple-100 space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-purple-800 flex items-center gap-1.5">
             <i class="fa-solid fa-clipboard-check"></i> Quality Report Details <span class="text-[10px] font-medium normal-case text-purple-600">(Optional)</span>
           </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Quality Specialist <span class="text-slate-400">(Optional)</span></label>
-              <input type="text" id="qualitySpecialist" dir="auto" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white" placeholder="Enter quality specialist name">
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-medium text-slate-700">Quality Specialist <span class="text-slate-400">(Optional)</span></label>
+                <button type="button" onclick="addPersonToList('stdQualitySpecialists')" class="text-xs font-semibold text-purple-700 hover:text-purple-900 bg-white border border-purple-200 px-2.5 py-1 rounded-lg shadow-xs flex items-center gap-1">
+                  <i class="fa-solid fa-user-plus"></i> Add Specialist
+                </button>
+              </div>
+              <div id="stdQualitySpecialistsList" class="space-y-2"></div>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Teacher's Name <span class="text-slate-400">(Optional)</span></label>
-              <input type="text" id="qualityTeacherName" dir="auto" class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white" placeholder="Enter teacher's name">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-medium text-slate-700">Teacher's Name <span class="text-slate-400">(Optional)</span></label>
+                <button type="button" onclick="addPersonToList('stdQualityTeachers')" class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white border border-teal-200 px-2.5 py-1 rounded-lg shadow-xs flex items-center gap-1">
+                  <i class="fa-solid fa-user-plus"></i> Add Teacher
+                </button>
+              </div>
+              <div id="stdQualityTeachersList" class="space-y-2"></div>
             </div>
           </div>
         </div>
@@ -204,6 +228,17 @@
 
           <!-- Staged Media Files List -->
           <div id="stagedMediaContainer" class="space-y-2 mt-2"></div>
+
+          <!-- Quality Report Batch Queue Actions -->
+          <div id="qualityQueueActions" class="hidden pt-3 border-t border-purple-100 space-y-3">
+            <button id="qualitySubmitBtn" type="button" onclick="addQualityToBatch()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition"><i class="fa-solid fa-plus-circle"></i> Add This Quality Report & Start Another</button>
+            <button id="cancelQualityEditBtn" type="button" onclick="cancelQualityEdit()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold text-xs">Cancel Editing</button>
+            <div class="flex items-center justify-between"><h4 class="text-xs font-bold uppercase tracking-wider text-purple-800">Quality Reports in This Report</h4><span id="qualityQueueCount" class="text-xs font-semibold text-purple-700">0 reports added</span></div>
+            <div id="qualityQueueList" class="space-y-2"></div>
+            <p class="text-[11px] text-slate-500">Add each quality report separately. All added reports will be included together in one downloaded HTML file.</p>
+          </div>
+
+          <!-- Revisions Report Batch Queue Actions -->
           <div id="revisionQueueActions" class="hidden pt-3 border-t border-emerald-100 space-y-3">
             <button id="revisionSubmitBtn" type="button" onclick="addRevisionToBatch()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-plus-circle"></i> Add This Revision & Start Another</button>
             <button id="cancelRevisionEditBtn" type="button" onclick="cancelRevisionEdit()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold text-xs">Cancel Editing</button>
@@ -229,7 +264,7 @@
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Created By (Multiple Allowed)</label>
-              <button type="button" onclick="addFtCreatedByPerson()" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
+              <button type="button" onclick="addPersonToList('createdBy')" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1">
                 <i class="fa-solid fa-user-plus"></i> Add Person
               </button>
             </div>
@@ -293,7 +328,7 @@
             <div class="space-y-2 pt-1">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-semibold text-slate-700">Quality Specialist(s)</label>
-                <button type="button" onclick="addFtDraftPerson('specialists')" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                <button type="button" onclick="addPersonToList('specialists')" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
                   <i class="fa-solid fa-plus"></i> Add Specialist
                 </button>
               </div>
@@ -304,7 +339,7 @@
             <div class="space-y-2 pt-1">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-semibold text-slate-700">Teacher's Name(s)</label>
-                <button type="button" onclick="addFtDraftPerson('teachers')" class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white border border-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                <button type="button" onclick="addPersonToList('teachers')" class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white border border-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
                   <i class="fa-solid fa-plus"></i> Add Teacher
                 </button>
               </div>
@@ -517,9 +552,17 @@
     let teacherPhotoData = null;
     let currentAvatarPreset = 'male';
     let mediaFiles = [];
+    let qualityQueue = [];
+    let editingQualityId = null;
     let revisionQueue = [];
     let editingRevisionId = null;
     let editingReportId = null;
+
+    // Standard multi-person lists (for Course Assessment, Quality Report, Revisions Report)
+    let stdReportedByList = [];
+    let stdCreatedByList = [];
+    let stdQualitySpecialistsList = [];
+    let stdQualityTeachersList = [];
 
     // Global media modal context
     let previewMediaRegistry = {};
@@ -547,6 +590,10 @@
 
     function createEmptyPerson(preset = 'male') {
       return { id: uid('person'), name: '', avatarPreset: preset, photoData: null };
+    }
+
+    function getFilledPeople(list) {
+      return (list || []).filter(p => (p.name || '').trim() !== '' || p.photoData);
     }
 
     function createEmptyFtDraft() {
@@ -615,6 +662,14 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+      stdReportedByList = [createEmptyPerson('male')];
+      stdCreatedByList = [createEmptyPerson('male')];
+      stdQualitySpecialistsList = [createEmptyPerson('male')];
+      stdQualityTeachersList = [createEmptyPerson('male')];
+      renderAllStandardPersonLists();
+      renderQualityQueue();
+      renderRevisionQueue();
+
       ftState = createDefaultFtState();
       ftDraft = createEmptyFtDraft();
       renderFinalTrackingEditor();
@@ -654,15 +709,163 @@
         document.getElementById('reportedByFieldContainer').classList.toggle('hidden', type !== 'teacher');
         document.getElementById('reportDescriptionSection').classList.toggle('hidden', type === 'revision');
         document.getElementById('revisionDetailsSection').classList.toggle('hidden', type !== 'revision');
+        document.getElementById('qualityQueueActions').classList.toggle('hidden', type !== 'meeting');
         document.getElementById('revisionQueueActions').classList.toggle('hidden', type !== 'revision');
         const qTitle = document.querySelector('#qualityReportDetailsSection h3');
-        qTitle.innerHTML = type === 'revision' ? '<i class="fa-solid fa-book-open-reader"></i> Revision Report Details' : '<i class="fa-solid fa-clipboard-check"></i> Quality Report Details';
+        qTitle.innerHTML = type === 'revision'
+          ? '<i class="fa-solid fa-book-open-reader"></i> Revision Report Details <span class="text-[10px] font-medium normal-case text-purple-600">(Optional)</span>'
+          : '<i class="fa-solid fa-clipboard-check"></i> Quality Report Details <span class="text-[10px] font-medium normal-case text-purple-600">(Optional)</span>';
+        renderAllStandardPersonLists();
+        if (type === 'meeting') renderQualityQueue();
+        if (type === 'revision') renderRevisionQueue();
       } else {
         renderFinalTrackingEditor();
       }
       updateLivePreview();
     }
 
+    // ==================== UNIFIED MULTI-PERSON + PHOTO / AVATAR HELPERS ====================
+    function getPersonListByType(listType) {
+      if (listType === 'stdReportedBy') return stdReportedByList;
+      if (listType === 'stdCreatedBy') return stdCreatedByList;
+      if (listType === 'stdQualitySpecialists') return stdQualitySpecialistsList;
+      if (listType === 'stdQualityTeachers') return stdQualityTeachersList;
+      if (listType === 'createdBy') return ftState.createdByList;
+      if (listType === 'specialists') return ftDraft.specialists;
+      if (listType === 'teachers') return ftDraft.teachers;
+      return [];
+    }
+
+    function setPersonListByType(listType, nextArr) {
+      if (listType === 'stdReportedBy') stdReportedByList = nextArr;
+      else if (listType === 'stdCreatedBy') stdCreatedByList = nextArr;
+      else if (listType === 'stdQualitySpecialists') stdQualitySpecialistsList = nextArr;
+      else if (listType === 'stdQualityTeachers') stdQualityTeachersList = nextArr;
+      else if (listType === 'createdBy') ftState.createdByList = nextArr;
+      else if (listType === 'specialists') ftDraft.specialists = nextArr;
+      else if (listType === 'teachers') ftDraft.teachers = nextArr;
+    }
+
+    function renderPersonEditorListHTML(list, listType) {
+      return (list || []).map((p) => {
+        const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
+        return `
+          <div class="flex flex-wrap items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+            <img src="${avatarSrc}" class="w-9 h-9 rounded-full object-cover border border-slate-300 shrink-0" alt="Avatar">
+            <input type="text" dir="auto" value="${escapeHtml(p.name)}"
+              oninput="updatePersonName('${listType}', '${p.id}', this.value)"
+              placeholder="Enter full name..."
+              class="flex-1 min-w-[140px] text-sm rounded-lg border-slate-300 border px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <div class="flex items-center gap-1">
+              <label class="cursor-pointer px-2 py-1.5 rounded-lg border border-slate-300 hover:border-sky-400 text-[11px] font-semibold text-slate-700 bg-slate-50 flex items-center gap-1" title="Upload photo">
+                <i class="fa-solid fa-camera text-sky-600"></i>
+                <span class="hidden sm:inline">Photo</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handlePersonPhotoUpload(event, '${listType}', '${p.id}')">
+              </label>
+              <button type="button" onclick="setPersonAvatar('${listType}', '${p.id}', 'male')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'male' ? 'border-sky-400 bg-sky-100 text-sky-800' : 'border-slate-300 bg-white text-slate-600'}" title="Male Avatar">
+                <i class="fa-solid fa-user-tie"></i><span class="hidden sm:inline">M</span>
+              </button>
+              <button type="button" onclick="setPersonAvatar('${listType}', '${p.id}', 'female')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'female' ? 'border-teal-400 bg-teal-100 text-teal-800' : 'border-slate-300 bg-white text-slate-600'}" title="Female Avatar">
+                <i class="fa-solid fa-user"></i><span class="hidden sm:inline">F</span>
+              </button>
+              ${list.length > 1 ? `
+                <button type="button" onclick="removePersonFromList('${listType}', '${p.id}')" class="px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 text-xs" title="Remove">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshPersonListUI(listType) {
+      const containerMap = {
+        stdReportedBy: 'stdReportedByList',
+        stdCreatedBy: 'stdCreatedByList',
+        stdQualitySpecialists: 'stdQualitySpecialistsList',
+        stdQualityTeachers: 'stdQualityTeachersList',
+        createdBy: 'ftCreatedByList',
+        specialists: 'ftDraftSpecialistsList',
+        teachers: 'ftDraftTeachersList'
+      };
+      const el = document.getElementById(containerMap[listType]);
+      if (el) el.innerHTML = renderPersonEditorListHTML(getPersonListByType(listType), listType);
+    }
+
+    function renderAllStandardPersonLists() {
+      ['stdReportedBy', 'stdCreatedBy', 'stdQualitySpecialists', 'stdQualityTeachers'].forEach(refreshPersonListUI);
+    }
+
+    function addPersonToList(listType) {
+      const list = getPersonListByType(listType);
+      list.push(createEmptyPerson('male'));
+      refreshPersonListUI(listType);
+      updateLivePreview();
+    }
+
+    function updatePersonName(listType, personId, val) {
+      const list = getPersonListByType(listType);
+      const p = list.find(x => x.id === personId);
+      if (p) {
+        p.name = val;
+        updateLivePreview();
+      }
+    }
+
+    function setPersonAvatar(listType, personId, preset) {
+      const list = getPersonListByType(listType);
+      const p = list.find(x => x.id === personId);
+      if (p) {
+        p.avatarPreset = preset;
+        p.photoData = null;
+        refreshPersonListUI(listType);
+        updateLivePreview();
+      }
+    }
+
+    function handlePersonPhotoUpload(event, listType, personId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const list = getPersonListByType(listType);
+        const p = list.find(x => x.id === personId);
+        if (p) {
+          p.photoData = e.target.result;
+          refreshPersonListUI(listType);
+          updateLivePreview();
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removePersonFromList(listType, personId) {
+      let next = getPersonListByType(listType).filter(x => x.id !== personId);
+      if (!next.length) next = [createEmptyPerson('male')];
+      setPersonListByType(listType, next);
+      refreshPersonListUI(listType);
+      updateLivePreview();
+    }
+
+    function renderPersonChipsHTML(people, fallbackLabel) {
+      const valid = getFilledPeople(people);
+      if (!valid.length) return fallbackLabel ? `<span class="text-xs text-slate-400 italic">${escapeHtml(fallbackLabel)}</span>` : '';
+      return `<div class="flex flex-wrap gap-2">
+        ${valid.map(p => {
+          const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
+          return `
+            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-1.5 pr-3 py-1 shadow-xs">
+              <img src="${avatarSrc}" class="w-6 h-6 rounded-full object-cover border border-slate-200" alt="Avatar">
+              <span dir="auto" class="text-xs font-semibold text-slate-800">${escapeHtml(p.name || 'Unnamed')}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    // ==================== TEACHER PHOTO (Course Assessment main teacher) ====================
     function setAvatarPreset(gender) {
       currentAvatarPreset = gender;
       teacherPhotoData = null;
@@ -794,8 +997,7 @@
         const blobUrl = URL.createObjectURL(blob);
         const win = window.open(blobUrl, '_blank');
         if (!win) {
-          const a = document.createElement('a');
-          a.href = blobUrl;
+          const a = document.createElement('a');          a.href = blobUrl;
           a.target = '_blank';
           a.rel = 'noopener';
           document.body.appendChild(a);
@@ -813,7 +1015,6 @@
       if (listKey && Array.isArray(previewMediaRegistry[listKey])) {
         list = previewMediaRegistry[listKey];
       } else {
-        // Fallback search across registry or mediaFiles
         const foundEntry = Object.values(previewMediaRegistry).find(arr => arr.some(m => m.id === fileId));
         list = foundEntry || mediaFiles;
       }
@@ -987,39 +1188,41 @@
       `;
     }
 
-    // ==================== TABS 1, 2, 3 REPORT GENERATION ====================
+    // ==================== TABS 1, 2 REPORT GENERATION ====================
     function generateReportHTMLString(isForDownload = false) {
-      const reportedBy = document.getElementById('reportedBy').value || 'QA Team';
-      const createdBy = document.getElementById('createdBy').value || 'Department Officer';
       const reportDate = document.getElementById('reportDate').value || new Date().toISOString().split('T')[0];
       const subject = document.getElementById('subject').value || 'General Curriculum';
       const grade = document.getElementById('grade').value || 'Unspecified Grade';
       const teacherName = document.getElementById('teacherName').value || 'Teacher Not Specified';
-      const qualitySpecialist = document.getElementById('qualitySpecialist').value.trim();
-      const qualityTeacherName = document.getElementById('qualityTeacherName').value.trim();
-      const actionRequired = document.getElementById('actionRequired').value;      const reportDescription = currentTab === 'revision' ? (document.getElementById('revisionDetails').value || 'No revision details provided.') : (document.getElementById('reportDescription').value || 'No description provided for this report.');
+      const actionRequired = document.getElementById('actionRequired').value;
+      const reportDescription = currentTab === 'revision' ? (document.getElementById('revisionDetails').value || 'No revision details provided.') : (document.getElementById('reportDescription').value || 'No description provided for this report.');
 
       const avatarSrc = teacherPhotoData || defaultAvatars[currentAvatarPreset];
 
+      const filledReportedBy = getFilledPeople(stdReportedByList);
+      const filledCreatedBy = getFilledPeople(stdCreatedByList);
+      const filledSpecs = getFilledPeople(stdQualitySpecialistsList);
+      const filledTeachers = getFilledPeople(stdQualityTeachersList);
+
       let qualityReportDetailsBlock = '';
-      if ((currentTab === 'meeting' || currentTab === 'revision') && (qualitySpecialist || qualityTeacherName)) {
+      if ((currentTab === 'meeting' || currentTab === 'revision') && (filledSpecs.length || filledTeachers.length)) {
         qualityReportDetailsBlock = `
-          <div class="mb-6 p-4 bg-purple-50 rounded-xl border border-purple-100">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-purple-800 mb-3 flex items-center gap-2">
+          <div class="mb-6 p-4 bg-purple-50 rounded-xl border border-purple-100 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-purple-800 flex items-center gap-2">
               <i class="fa-solid fa-clipboard-check"></i>
               ${currentTab === 'revision' ? 'Revision Report Details' : 'Quality Report Details'}
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              ${qualitySpecialist ? `
+              ${filledSpecs.length ? `
                 <div>
-                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">Quality Specialist</span>
-                  <span dir="auto" class="text-sm font-semibold text-slate-800">${escapeHtml(qualitySpecialist)}</span>
+                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1.5">Quality Specialist</span>
+                  ${renderPersonChipsHTML(filledSpecs)}
                 </div>
               ` : ''}
-              ${qualityTeacherName ? `
+              ${filledTeachers.length ? `
                 <div>
-                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1">Teacher's Name</span>
-                  <span dir="auto" class="text-sm font-semibold text-slate-800">${escapeHtml(qualityTeacherName)}</span>
+                  <span class="text-[10px] uppercase font-bold text-purple-500 block mb-1.5">Teacher's Name</span>
+                  ${renderPersonChipsHTML(filledTeachers)}
                 </div>
               ` : ''}
             </div>
@@ -1076,24 +1279,29 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 text-xs mb-6">
+          <!-- Metadata Badges & Multi-Person Chips -->
+          <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 text-xs mb-6 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <span class="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Subject</span>
+                <span dir="auto" class="font-semibold text-slate-700 block">${escapeHtml(subject)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px] uppercase font-bold mb-0.5">Grade</span>
+                <span dir="auto" class="font-semibold text-slate-700 block">${escapeHtml(grade)}</span>
+              </div>
+            </div>
+
             ${currentTab === 'teacher' ? `
-            <div>
-              <span class="text-slate-400 block text-[10px] uppercase font-bold">Reported By</span>
-              <span dir="auto" class="font-semibold text-slate-700 block truncate">${escapeHtml(reportedBy)}</span>
-            </div>
+              <div class="pt-2 border-t border-slate-200/70">
+                <span class="text-slate-400 block text-[10px] uppercase font-bold mb-1.5">Reported By</span>
+                ${filledReportedBy.length ? renderPersonChipsHTML(filledReportedBy) : '<span class="font-semibold text-slate-700">QA Team</span>'}
+              </div>
             ` : ''}
-            <div>
-              <span class="text-slate-400 block text-[10px] uppercase font-bold">Created By</span>
-              <span dir="auto" class="font-semibold text-slate-700 block truncate">${escapeHtml(createdBy)}</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px] uppercase font-bold">Subject</span>
-              <span dir="auto" class="font-semibold text-slate-700 block truncate">${escapeHtml(subject)}</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px] uppercase font-bold">Grade</span>
-              <span dir="auto" class="font-semibold text-slate-700 block truncate">${escapeHtml(grade)}</span>
+
+            <div class="pt-2 border-t border-slate-200/70">
+              <span class="text-slate-400 block text-[10px] uppercase font-bold mb-1.5">Created By</span>
+              ${filledCreatedBy.length ? renderPersonChipsHTML(filledCreatedBy) : '<span class="font-semibold text-slate-700">Department Officer</span>'}
             </div>
           </div>
 
@@ -1124,6 +1332,8 @@
       if (currentTab === 'final_tracking') {
         container.innerHTML = generateFinalTrackingReportHTML(false);
         applyFtPreviewDomFilters();
+      } else if (currentTab === 'meeting') {
+        container.innerHTML = qualityCollectionPreviewHTML(getAllQualityEntries(true)) || generateReportHTMLString(false);
       } else if (currentTab === 'revision') {
         container.innerHTML = revisionCollectionPreviewHTML(getAllRevisionEntries(true)) || generateReportHTMLString(false);
       } else {
@@ -1145,14 +1355,249 @@
       return JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
     }
 
+    // ==================== QUALITY REPORT COLLECTION (Tab 2) ====================
+    function getQualityEntryFromForm() {
+      const value = id => document.getElementById(id)?.value?.trim() || '';
+      const createdByList = JSON.parse(JSON.stringify(stdCreatedByList));
+      const qualitySpecialistsList = JSON.parse(JSON.stringify(stdQualitySpecialistsList));
+      const qualityTeachersList = JSON.parse(JSON.stringify(stdQualityTeachersList));
+      return {
+        id: uid('quality'),
+        createdByList,
+        qualitySpecialistsList,
+        qualityTeachersList,
+        createdBy: getFilledPeople(createdByList).map(p => p.name).filter(Boolean).join(', '),
+        qualitySpecialist: getFilledPeople(qualitySpecialistsList).map(p => p.name).filter(Boolean).join(', '),
+        qualityTeacherName: getFilledPeople(qualityTeachersList).map(p => p.name).filter(Boolean).join(', '),
+        reportDate: value('reportDate') || new Date().toISOString().split('T')[0],
+        grade: value('grade'),
+        subject: value('subject'),
+        reportDescription: value('reportDescription'),
+        mediaFiles: JSON.parse(JSON.stringify(mediaFiles))
+      };
+    }
+
+    function qualityEntryHasContent(q) {
+      return !!(
+        q.subject ||
+        q.grade ||
+        q.reportDescription ||
+        q.mediaFiles?.length ||
+        getFilledPeople(q.createdByList).length ||
+        getFilledPeople(q.qualitySpecialistsList).length ||
+        getFilledPeople(q.qualityTeachersList).length
+      );
+    }
+
+    function addQualityToBatch() {
+      const q = getQualityEntryFromForm();
+      if (!q.subject) {
+        alert('Please enter the Subject for this quality report first.');
+        document.getElementById('subject').focus();
+        return;
+      }
+      if (!q.reportDescription && !q.mediaFiles.length) {
+        alert('Please add Report Description or at least one attachment before adding this quality report.');
+        document.getElementById('reportDescription').focus();
+        return;
+      }
+      if (editingQualityId) {
+        q.id = editingQualityId;
+        const index = qualityQueue.findIndex(item => item.id === editingQualityId);
+        if (index >= 0) qualityQueue[index] = q;
+      } else {
+        qualityQueue.push(q);
+      }
+      clearQualityEditor();
+      renderQualityQueue();
+      updateLivePreview();
+    }
+
+    function clearQualityEditor() {
+      ['grade', 'subject', 'reportDescription'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+      stdCreatedByList = [createEmptyPerson('male')];
+      stdQualitySpecialistsList = [createEmptyPerson('male')];
+      stdQualityTeachersList = [createEmptyPerson('male')];
+      renderAllStandardPersonLists();
+      mediaFiles = [];
+      editingQualityId = null;
+      const btn = document.getElementById('qualitySubmitBtn');
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add This Quality Report & Start Another';
+      document.getElementById('cancelQualityEditBtn')?.classList.add('hidden');
+      renderStagedMediaList();
+    }
+
+    function editQualityInBatch(id) {
+      const q = qualityQueue.find(item => item.id === id);
+      if (!q) return;
+      editingQualityId = id;
+      const fields = { reportDate: q.reportDate, grade: q.grade, subject: q.subject, reportDescription: q.reportDescription };
+      Object.entries(fields).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (el) el.value = val || '';
+      });
+      stdCreatedByList = normalizePeopleArray(q.createdByList, q.createdBy);
+      stdQualitySpecialistsList = normalizePeopleArray(q.qualitySpecialistsList, q.qualitySpecialist);
+      stdQualityTeachersList = normalizePeopleArray(q.qualityTeachersList, q.qualityTeacherName);
+      renderAllStandardPersonLists();
+
+      mediaFiles = JSON.parse(JSON.stringify(q.mediaFiles || []));
+      renderStagedMediaList();
+      const btn = document.getElementById('qualitySubmitBtn');
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes to This Quality Report';
+      document.getElementById('cancelQualityEditBtn')?.classList.remove('hidden');
+      renderQualityQueue();
+      updateLivePreview();
+      document.getElementById('reportDescriptionSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelQualityEdit() {
+      clearQualityEditor();
+      renderQualityQueue();
+      updateLivePreview();
+    }
+
+    function removeQualityFromBatch(id) {
+      qualityQueue = qualityQueue.filter(q => q.id !== id);
+      if (editingQualityId === id) clearQualityEditor();
+      renderQualityQueue();
+      updateLivePreview();
+    }
+
+    function renderQualityQueue() {
+      const list = document.getElementById('qualityQueueList');
+      const count = document.getElementById('qualityQueueCount');
+      if (!list || !count) return;
+      count.textContent = `${qualityQueue.length} report${qualityQueue.length === 1 ? '' : 's'} added`;
+      if (!qualityQueue.length) {
+        list.innerHTML = '<div class="text-xs text-slate-400 bg-white border border-dashed border-purple-200 rounded-lg p-3 text-center">No quality reports added yet.</div>';
+        return;
+      }
+      list.innerHTML = qualityQueue.map((q, i) => `
+        <div class="flex items-center justify-between gap-3 bg-white border ${editingQualityId === q.id ? 'border-sky-300 ring-1 ring-sky-100' : 'border-purple-100'} rounded-lg p-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800">${i + 1}. ${escapeHtml(q.subject || 'Untitled subject')} <span class="font-normal text-slate-500">• ${escapeHtml(q.grade || 'No grade')}</span></p>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(q.reportDate || '')} · ${(q.mediaFiles || []).length} attachment(s)${editingQualityId === q.id ? ' · Editing' : ''}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editQualityInBatch('${q.id}')" class="text-sky-700 hover:bg-sky-50 rounded-lg px-2.5 py-2 text-xs font-semibold"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button type="button" onclick="removeQualityFromBatch('${q.id}')" class="text-rose-600 hover:bg-rose-50 rounded-lg px-2.5 py-2 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getAllQualityEntries(includeDraft = true) {
+      const entries = qualityQueue.map(q => JSON.parse(JSON.stringify(q)));
+      if (includeDraft && !editingQualityId) {
+        const draft = getQualityEntryFromForm();
+        if (qualityEntryHasContent(draft)) entries.push(draft);
+      }
+      return entries;
+    }
+
+    function qualityCollectionPreviewHTML(entries) {
+      if (!entries.length) return '';
+      return `<div class="p-6 sm:p-8 bg-white font-sans text-slate-800">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-5 mb-6">
+          <div class="flex items-center gap-3">
+            <img src="https://logopng-omega.vercel.app/file.png" alt="Elkheta Logo" class="h-11 w-auto object-contain" onerror="this.src='https://placehold.co/120x40?text=Elkheta'">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600 block">Elkheta Educational Content Quality</span>
+              <h1 class="text-xl font-extrabold text-slate-900">${entries.length > 1 ? 'Quality Reports Collection' : 'Quality Report'}</h1>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 rounded-full px-3 py-1">${entries.length} Report${entries.length === 1 ? '' : 's'}</span>
+        </div>
+        ${entries.map((q, i) => {
+          const listKey = 'qual_' + i;
+          if (q.mediaFiles && q.mediaFiles.length) previewMediaRegistry[listKey] = q.mediaFiles;
+          const createdPeople = getRevPeople(q, 'createdByList', 'createdBy');
+          const specPeople = getRevPeople(q, 'qualitySpecialistsList', 'qualitySpecialist');
+          const teacherPeople = getRevPeople(q, 'qualityTeachersList', 'qualityTeacherName');
+          const specNames = specPeople.map(p => (p.name || '').trim()).filter(Boolean);
+          const teacherNames = teacherPeople.map(p => (p.name || '').trim()).filter(Boolean);
+
+          return `<section class="quality-entry mb-6 border border-slate-200 rounded-xl overflow-hidden" data-subject="${escapeHtml(q.subject || '')}" data-grade="${escapeHtml(q.grade || '')}" data-specialist="${escapeHtml(specNames.join('|||'))}" data-teacher="${escapeHtml(teacherNames.join('|||'))}">
+            <div class="bg-purple-50 border-b border-purple-100 px-4 py-3 flex items-center justify-between gap-3">
+              <h2 class="font-bold text-purple-900 text-sm">Quality Report ${i + 1}: ${escapeHtml(q.subject || 'Subject not specified')}</h2>
+              <span class="text-xs text-purple-700 font-mono">${escapeHtml(q.reportDate || '')}</span>
+            </div>
+            <div class="p-4 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                ${q.grade ? `<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-0.5">Grade / Year</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(q.grade)}</span></div>` : ''}
+                ${q.subject ? `<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-0.5">Subject</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(q.subject)}</span></div>` : ''}
+              </div>
+
+              ${createdPeople.length ? `
+                <div>
+                  <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1.5">Created By</span>
+                  ${renderPersonChipsHTML(createdPeople)}
+                </div>
+              ` : ''}
+
+              ${(specPeople.length || teacherPeople.length) ? `
+                <div class="p-3 bg-purple-50/70 rounded-xl border border-purple-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${specPeople.length ? `<div><span class="block text-[10px] uppercase font-bold text-purple-600 mb-1.5">Quality Specialist</span>${renderPersonChipsHTML(specPeople)}</div>` : ''}
+                  ${teacherPeople.length ? `<div><span class="block text-[10px] uppercase font-bold text-purple-600 mb-1.5">Teacher's Name</span>${renderPersonChipsHTML(teacherPeople)}</div>` : ''}
+                </div>
+              ` : ''}
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Report Description</h3>
+                <div dir="auto" class="text-sm leading-relaxed whitespace-pre-wrap bg-slate-50 p-4 rounded-lg border border-slate-100">${escapeHtml(q.reportDescription || 'No description provided for this report.')}</div>
+              </div>
+              ${(q.mediaFiles || []).length ? renderMediaCardsHTML(q.mediaFiles, listKey, 'Attachments') : ''}
+            </div>
+          </section>`;
+        }).join('')}
+        <div class="mt-10 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Generated securely by ECQ Report Builder</span>
+          <span>Elkheta Educational Content Quality</span>
+        </div>
+      </div>`;
+    }
+
     // ==================== REVISIONS REPORT (Tab 3) ====================
     function getRevisionEntryFromForm() {
       const value = id => document.getElementById(id)?.value?.trim() || '';
-      return { id:uid('revision'), createdBy:value('createdBy'), reportDate:value('reportDate')||new Date().toISOString().split('T')[0], grade:value('grade'), subject:value('subject'), qualitySpecialist:value('qualitySpecialist'), qualityTeacherName:value('qualityTeacherName'), revisionDetails:value('revisionDetails'), mediaFiles:JSON.parse(JSON.stringify(mediaFiles)) };
+      const createdByList = JSON.parse(JSON.stringify(stdCreatedByList));
+      const qualitySpecialistsList = JSON.parse(JSON.stringify(stdQualitySpecialistsList));
+      const qualityTeachersList = JSON.parse(JSON.stringify(stdQualityTeachersList));
+      return {
+        id: uid('revision'),
+        createdByList,
+        qualitySpecialistsList,
+        qualityTeachersList,
+        createdBy: getFilledPeople(createdByList).map(p => p.name).filter(Boolean).join(', '),
+        qualitySpecialist: getFilledPeople(qualitySpecialistsList).map(p => p.name).filter(Boolean).join(', '),
+        qualityTeacherName: getFilledPeople(qualityTeachersList).map(p => p.name).filter(Boolean).join(', '),
+        reportDate: value('reportDate') || new Date().toISOString().split('T')[0],
+        grade: value('grade'),
+        subject: value('subject'),
+        revisionDetails: value('revisionDetails'),
+        mediaFiles: JSON.parse(JSON.stringify(mediaFiles))
+      };
     }
-    function revisionEntryHasContent(r) { return !!(r.subject||r.grade||r.revisionDetails||r.mediaFiles?.length); }
+
+    function revisionEntryHasContent(r) {
+      return !!(
+        r.subject ||
+        r.grade ||
+        r.revisionDetails ||
+        r.mediaFiles?.length ||
+        getFilledPeople(r.createdByList).length ||
+        getFilledPeople(r.qualitySpecialistsList).length ||
+        getFilledPeople(r.qualityTeachersList).length
+      );
+    }
+
     function addRevisionToBatch() {
-      const r=getRevisionEntryFromForm();
+      const r = getRevisionEntryFromForm();
       if(!r.subject){alert('Please enter the Subject for this revision first.');document.getElementById('subject').focus();return;}
       if(!r.revisionDetails&&!r.mediaFiles.length){alert('Please add Revision Details or at least one attachment before adding this revision.');document.getElementById('revisionDetails').focus();return;}
       if (editingRevisionId) {
@@ -1166,9 +1611,14 @@
       renderRevisionQueue();
       updateLivePreview();
     }
+
     function clearRevisionEditor() {
-      ['createdBy','grade','subject','qualitySpecialist','qualityTeacherName','revisionDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      ['grade','subject','revisionDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
       document.getElementById('reportDate').value=new Date().toISOString().split('T')[0];
+      stdCreatedByList = [createEmptyPerson('male')];
+      stdQualitySpecialistsList = [createEmptyPerson('male')];
+      stdQualityTeachersList = [createEmptyPerson('male')];
+      renderAllStandardPersonLists();
       mediaFiles=[];
       editingRevisionId=null;
       const btn=document.getElementById('revisionSubmitBtn');
@@ -1176,40 +1626,100 @@
       document.getElementById('cancelRevisionEditBtn')?.classList.add('hidden');
       renderStagedMediaList();
     }
+
+    function normalizePeopleArray(arrField, legacyStr) {
+      if (Array.isArray(arrField) && arrField.length) return JSON.parse(JSON.stringify(arrField));
+      if ((legacyStr || '').trim()) return [{ id: uid('person'), name: legacyStr.trim(), avatarPreset: 'male', photoData: null }];
+      return [createEmptyPerson('male')];
+    }
+
     function editRevisionInBatch(id) {
       const r=revisionQueue.find(item=>item.id===id);
       if(!r)return;
       editingRevisionId=id;
-      const fields={createdBy:r.createdBy,reportDate:r.reportDate,grade:r.grade,subject:r.subject,qualitySpecialist:r.qualitySpecialist,qualityTeacherName:r.qualityTeacherName,revisionDetails:r.revisionDetails};
+      const fields={reportDate:r.reportDate,grade:r.grade,subject:r.subject,revisionDetails:r.revisionDetails};
       Object.entries(fields).forEach(([key,val])=>{const el=document.getElementById(key);if(el)el.value=val||'';});
+      stdCreatedByList = normalizePeopleArray(r.createdByList, r.createdBy);
+      stdQualitySpecialistsList = normalizePeopleArray(r.qualitySpecialistsList, r.qualitySpecialist);
+      stdQualityTeachersList = normalizePeopleArray(r.qualityTeachersList, r.qualityTeacherName);
+      renderAllStandardPersonLists();
+
       mediaFiles=JSON.parse(JSON.stringify(r.mediaFiles||[]));
       renderStagedMediaList();
       const btn=document.getElementById('revisionSubmitBtn');
       btn.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save Changes to This Revision';
       document.getElementById('cancelRevisionEditBtn')?.classList.remove('hidden');
+      renderRevisionQueue();
       updateLivePreview();
       document.getElementById('revisionDetailsSection').scrollIntoView({behavior:'smooth',block:'center'});
     }
-    function cancelRevisionEdit() { clearRevisionEditor(); updateLivePreview(); }
+
+    function cancelRevisionEdit() { clearRevisionEditor(); renderRevisionQueue(); updateLivePreview(); }
+
     function removeRevisionFromBatch(id){
       revisionQueue=revisionQueue.filter(r=>r.id!==id);
       if(editingRevisionId===id)clearRevisionEditor();
       renderRevisionQueue();updateLivePreview();
     }
+
     function renderRevisionQueue(){
       const list=document.getElementById('revisionQueueList'),count=document.getElementById('revisionQueueCount');if(!list||!count)return;
       count.textContent=`${revisionQueue.length} revision${revisionQueue.length===1?'':'s'} added`;
       if(!revisionQueue.length){list.innerHTML='<div class="text-xs text-slate-400 bg-white border border-dashed border-emerald-200 rounded-lg p-3 text-center">No revisions added yet.</div>';return;}
       list.innerHTML=revisionQueue.map((r,i)=>`<div class="flex items-center justify-between gap-3 bg-white border ${editingRevisionId===r.id?'border-sky-300 ring-1 ring-sky-100':'border-emerald-100'} rounded-lg p-3"><div class="min-w-0"><p class="text-xs font-bold text-slate-800">${i+1}. ${escapeHtml(r.subject||'Untitled subject')} <span class="font-normal text-slate-500">• ${escapeHtml(r.grade||'No grade')}</span></p><p class="text-[11px] text-slate-500 mt-1">${escapeHtml(r.reportDate||'')} · ${(r.mediaFiles||[]).length} attachment(s)${editingRevisionId===r.id?' · Editing':''}</p></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="editRevisionInBatch('${r.id}')" class="text-sky-700 hover:bg-sky-50 rounded-lg px-2.5 py-2 text-xs font-semibold"><i class="fa-solid fa-pen"></i> Edit</button><button type="button" onclick="removeRevisionFromBatch('${r.id}')" class="text-rose-600 hover:bg-rose-50 rounded-lg px-2.5 py-2 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Remove</button></div></div>`).join('');
     }
-    function getAllRevisionEntries(includeDraft=true){const entries=revisionQueue.map(r=>JSON.parse(JSON.stringify(r)));if(includeDraft){const draft=getRevisionEntryFromForm();if(revisionEntryHasContent(draft))entries.push(draft);}return entries;}
+
+    function getAllRevisionEntries(includeDraft=true){const entries=revisionQueue.map(r=>JSON.parse(JSON.stringify(r)));if(includeDraft&&!editingRevisionId){const draft=getRevisionEntryFromForm();if(revisionEntryHasContent(draft))entries.push(draft);}return entries;}
+
+    function getRevPeople(r, listField, legacyField) {
+      if (Array.isArray(r[listField]) && getFilledPeople(r[listField]).length) return getFilledPeople(r[listField]);
+      if ((r[legacyField] || '').trim()) return [{ id: uid('p'), name: r[legacyField].trim(), avatarPreset: 'male', photoData: null }];
+      return [];
+    }
+
     function revisionCollectionPreviewHTML(entries){
       if(!entries.length)return '';
       return `<div class="p-6 sm:p-8 bg-white font-sans text-slate-800"><div class="flex items-center justify-between border-b border-slate-200 pb-5 mb-6"><div class="flex items-center gap-3"><img src="https://logopng-omega.vercel.app/file.png" alt="Elkheta Logo" class="h-11 w-auto object-contain"><div><span class="text-xs font-bold uppercase tracking-wider text-sky-600 block">Elkheta Educational Content Quality</span><h1 class="text-xl font-extrabold text-slate-900">Revisions Reports Collection</h1></div></div><span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">${entries.length} Revision(s)</span></div>
       ${entries.map((r,i)=>{
         const listKey = 'rev_' + i;
         if (r.mediaFiles && r.mediaFiles.length) previewMediaRegistry[listKey] = r.mediaFiles;
-        return `<section class="revision-entry mb-6 border border-slate-200 rounded-xl overflow-hidden" data-subject="${escapeHtml(r.subject||'')}" data-grade="${escapeHtml(r.grade||'')}" data-teacher="${escapeHtml(r.qualityTeacherName||'')}"><div class="bg-emerald-50 border-b border-emerald-100 px-4 py-3 flex items-center justify-between gap-3"><h2 class="font-bold text-emerald-900 text-sm">Revision ${i+1}: ${escapeHtml(r.subject||'Subject not specified')}</h2><span class="text-xs text-emerald-700">${escapeHtml(r.reportDate||'')}</span></div><div class="p-4"><div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs mb-4">${[['Created By',r.createdBy],['Grade / Year',r.grade],['Subject',r.subject],['Quality Specialist',r.qualitySpecialist],["Teacher's Name",r.qualityTeacherName]].filter(x=>x[1]).map(x=>`<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-1">${x[0]}</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(x[1])}</span></div>`).join('')}</div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Revision Details</h3><div dir="auto" class="text-sm leading-relaxed whitespace-pre-wrap bg-slate-50 p-4 rounded-lg border border-slate-100">${escapeHtml(r.revisionDetails||'No revision details provided.')}</div>${(r.mediaFiles||[]).length?renderMediaCardsHTML(r.mediaFiles, listKey, 'Attachments'):''}</div></section>`;
+        const createdPeople = getRevPeople(r, 'createdByList', 'createdBy');
+        const specPeople = getRevPeople(r, 'qualitySpecialistsList', 'qualitySpecialist');
+        const teacherPeople = getRevPeople(r, 'qualityTeachersList', 'qualityTeacherName');
+        const teacherNames = teacherPeople.map(p => (p.name || '').trim()).filter(Boolean);
+
+        return `<section class="revision-entry mb-6 border border-slate-200 rounded-xl overflow-hidden" data-subject="${escapeHtml(r.subject||'')}" data-grade="${escapeHtml(r.grade||'')}" data-teacher="${escapeHtml(teacherNames.join('|||'))}">
+          <div class="bg-emerald-50 border-b border-emerald-100 px-4 py-3 flex items-center justify-between gap-3">
+            <h2 class="font-bold text-emerald-900 text-sm">Revision ${i+1}: ${escapeHtml(r.subject||'Subject not specified')}</h2>
+            <span class="text-xs text-emerald-700">${escapeHtml(r.reportDate||'')}</span>
+          </div>
+          <div class="p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              ${r.grade ? `<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-0.5">Grade / Year</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(r.grade)}</span></div>` : ''}
+              ${r.subject ? `<div><span class="block text-[10px] uppercase font-bold text-slate-400 mb-0.5">Subject</span><span dir="auto" class="font-semibold text-slate-700">${escapeHtml(r.subject)}</span></div>` : ''}
+            </div>
+
+            ${createdPeople.length ? `
+              <div>
+                <span class="block text-[10px] uppercase font-bold text-slate-400 mb-1.5">Created By</span>
+                ${renderPersonChipsHTML(createdPeople)}
+              </div>
+            ` : ''}
+
+            ${(specPeople.length || teacherPeople.length) ? `
+              <div class="p-3 bg-purple-50/70 rounded-xl border border-purple-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${specPeople.length ? `<div><span class="block text-[10px] uppercase font-bold text-purple-600 mb-1.5">Quality Specialist</span>${renderPersonChipsHTML(specPeople)}</div>` : ''}
+                ${teacherPeople.length ? `<div><span class="block text-[10px] uppercase font-bold text-purple-600 mb-1.5">Teacher's Name</span>${renderPersonChipsHTML(teacherPeople)}</div>` : ''}
+              </div>
+            ` : ''}
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Revision Details</h3>
+              <div dir="auto" class="text-sm leading-relaxed whitespace-pre-wrap bg-slate-50 p-4 rounded-lg border border-slate-100">${escapeHtml(r.revisionDetails||'No revision details provided.')}</div>
+            </div>
+            ${(r.mediaFiles||[]).length?renderMediaCardsHTML(r.mediaFiles, listKey, 'Attachments'):''}
+          </div>
+        </section>`;
       }).join('')}
       <div class="mt-10 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400"><span>Generated securely by ECQ Report Builder</span><span>Elkheta Educational Content Quality</span></div></div>`;
     }
@@ -1222,131 +1732,12 @@
       document.getElementById('ftReportDate').value = ftState.reportDate || '';
       document.getElementById('ftDeadline').value = ftState.deadline || '';
 
-      renderFtCreatedByList();
+      refreshPersonListUI('createdBy');
       renderFtDraftFields();
       renderFtEntriesQueue();
       renderFtMajorInstructionsFields();
     }
 
-    function renderFtPersonListHTML(list, listType, onAddFnName) {
-      return list.map((p, idx) => {
-        const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
-        return `
-          <div class="flex flex-wrap items-center gap-2 p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm">
-            <img src="${avatarSrc}" class="w-9 h-9 rounded-full object-cover border border-slate-300 shrink-0" alt="Avatar">
-            <input type="text" dir="auto" value="${escapeHtml(p.name)}"
-              oninput="updateFtPersonName('${listType}', '${p.id}', this.value)"
-              placeholder="Enter full name..."
-              class="flex-1 min-w-[140px] text-sm rounded-lg border-slate-300 border px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-            <div class="flex items-center gap-1">
-              <label class="cursor-pointer px-2 py-1.5 rounded-lg border border-slate-300 hover:border-indigo-400 text-[11px] font-semibold text-slate-700 bg-slate-50 flex items-center gap-1" title="Upload photo">
-                <i class="fa-solid fa-camera text-indigo-600"></i>
-                <span class="hidden sm:inline">Photo</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleFtPersonPhotoUpload(event, '${listType}', '${p.id}')">
-              </label>
-              <button type="button" onclick="setFtPersonAvatar('${listType}', '${p.id}', 'male')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'male' ? 'border-sky-400 bg-sky-100 text-sky-800' : 'border-slate-300 bg-white text-slate-600'}" title="Male Avatar">
-                <i class="fa-solid fa-user-tie"></i><span class="hidden sm:inline">M</span>
-              </button>
-              <button type="button" onclick="setFtPersonAvatar('${listType}', '${p.id}', 'female')" class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${!p.photoData && p.avatarPreset === 'female' ? 'border-teal-400 bg-teal-100 text-teal-800' : 'border-slate-300 bg-white text-slate-600'}" title="Female Avatar">
-                <i class="fa-solid fa-user"></i><span class="hidden sm:inline">F</span>
-              </button>
-              ${list.length > 1 ? `
-                <button type="button" onclick="removeFtPerson('${listType}', '${p.id}')" class="px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 text-xs" title="Remove">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function getFtPersonListByType(listType) {
-      if (listType === 'createdBy') return ftState.createdByList;
-      if (listType === 'specialists') return ftDraft.specialists;
-      if (listType === 'teachers') return ftDraft.teachers;
-      return [];
-    }
-
-    function renderFtCreatedByList() {
-      const box = document.getElementById('ftCreatedByList');
-      if (box) box.innerHTML = renderFtPersonListHTML(ftState.createdByList, 'createdBy');
-    }
-
-    function addFtCreatedByPerson() {
-      ftState.createdByList.push(createEmptyPerson('male'));
-      renderFtCreatedByList();
-      updateLivePreview();
-    }
-
-    function addFtDraftPerson(listType) {
-      if (listType === 'specialists') ftDraft.specialists.push(createEmptyPerson('male'));
-      if (listType === 'teachers') ftDraft.teachers.push(createEmptyPerson('male'));
-      renderFtDraftPersonLists();
-      updateLivePreview();
-    }
-
-    function renderFtDraftPersonLists() {
-      const sBox = document.getElementById('ftDraftSpecialistsList');
-      const tBox = document.getElementById('ftDraftTeachersList');
-      if (sBox) sBox.innerHTML = renderFtPersonListHTML(ftDraft.specialists, 'specialists');
-      if (tBox) tBox.innerHTML = renderFtPersonListHTML(ftDraft.teachers, 'teachers');
-    }
-
-    function updateFtPersonName(listType, personId, val) {
-      const list = getFtPersonListByType(listType);
-      const p = list.find(x => x.id === personId);
-      if (p) { p.name = val; updateLivePreview(); }
-    }
-
-    function setFtPersonAvatar(listType, personId, preset) {
-      const list = getFtPersonListByType(listType);
-      const p = list.find(x => x.id === personId);
-      if (p) {
-        p.avatarPreset = preset;
-        p.photoData = null;
-        if (listType === 'createdBy') renderFtCreatedByList();
-        else renderFtDraftPersonLists();
-        updateLivePreview();
-      }
-    }
-
-    function handleFtPersonPhotoUpload(event, listType, personId) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const list = getFtPersonListByType(listType);
-        const p = list.find(x => x.id === personId);
-        if (p) {
-          p.photoData = e.target.result;
-          if (listType === 'createdBy') renderFtCreatedByList();
-          else renderFtDraftPersonLists();
-          updateLivePreview();
-        }
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
-    }
-
-    function removeFtPerson(listType, personId) {
-      if (listType === 'createdBy') {
-        ftState.createdByList = ftState.createdByList.filter(x => x.id !== personId);
-        if (!ftState.createdByList.length) ftState.createdByList.push(createEmptyPerson('male'));
-        renderFtCreatedByList();
-      } else if (listType === 'specialists') {
-        ftDraft.specialists = ftDraft.specialists.filter(x => x.id !== personId);
-        if (!ftDraft.specialists.length) ftDraft.specialists.push(createEmptyPerson('male'));
-        renderFtDraftPersonLists();
-      } else if (listType === 'teachers') {
-        ftDraft.teachers = ftDraft.teachers.filter(x => x.id !== personId);
-        if (!ftDraft.teachers.length) ftDraft.teachers.push(createEmptyPerson('male'));
-        renderFtDraftPersonLists();
-      }
-      updateLivePreview();
-    }
-
-    // Reusable Media Upload Box for Final Revision Tracking
     function renderFtMediaUploaderHTML(zoneKey, files, extraArg = '') {
       const stagedHTML = (files || []).map(file => {
         let iconClass = 'fa-file text-slate-400';
@@ -1470,19 +1861,19 @@
       document.getElementById('ftEntryShooting').value = ftDraft.shooting || '';
       document.getElementById('ftEntryPaperSummary').value = ftDraft.paperSummary || '';
       document.getElementById('ftEntryAskTeacher').value = ftDraft.askTeacherRequests || '';
-      renderFtDraftPersonLists();
+      refreshPersonListUI('specialists');
+      refreshPersonListUI('teachers');
       document.getElementById('ftDraftContentReviewMediaBox').innerHTML = renderFtMediaUploaderHTML('contentReview', ftDraft.contentReviewMedia);
     }
 
     function ftEntryHasContent(e) {
       if (!e) return false;
-      const hasPerson = arr => (arr || []).some(p => (p.name || '').trim() !== '');
       return !!(
         (e.subject || '').trim() ||
         (e.grade || '').trim() ||
         (e.statusNote || '').trim() ||
-        hasPerson(e.specialists) ||
-        hasPerson(e.teachers) ||
+        getFilledPeople(e.specialists).length ||
+        getFilledPeople(e.teachers).length ||
         (e.contentReview || '').trim() ||
         (e.contentReviewMedia && e.contentReviewMedia.length) ||
         (e.shooting || '').trim() ||
@@ -1577,7 +1968,6 @@
       }).join('');
     }
 
-    // Major Instructions Editor rendering
     function renderFtMajorInstructionsFields() {
       const m = ftState.majorInstructions;
       document.getElementById('ftMajMainInstructions').value = m.mainInstructions || '';
@@ -1606,8 +1996,7 @@
 
     function removeFtPerSubjectItem(id) {
       ftState.majorInstructions.perSubject = ftState.majorInstructions.perSubject.filter(x => x.id !== id);
-      if (!ftState.majorInstructions.perSubject.length) ftState.majorInstructions.perSubject.push(createEmptyPerSubjectItem());
-      renderFtPerSubjectList();
+      if (!ftState.majorInstructions.perSubject.length) ftState.majorInstructions.perSubject.push(createEmptyPerSubjectItem());      renderFtPerSubjectList();
       updateLivePreview();
     }
 
@@ -1672,31 +2061,13 @@
       };
     }
 
-    function renderPersonChipsHTML(people, fallbackLabel) {
-      const valid = (people || []).filter(p => (p.name || '').trim() !== '' || p.photoData);
-      if (!valid.length) return `<span class="text-xs text-slate-400 italic">${escapeHtml(fallbackLabel)}</span>`;
-      return `<div class="flex flex-wrap gap-2">
-        ${valid.map(p => {
-          const avatarSrc = p.photoData || defaultAvatars[p.avatarPreset || 'male'];
-          return `
-            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-1.5 pr-3 py-1 shadow-xs">
-              <img src="${avatarSrc}" class="w-6 h-6 rounded-full object-cover border border-slate-200" alt="Avatar">
-              <span dir="auto" class="text-xs font-semibold text-slate-800">${escapeHtml(p.name || 'Unnamed')}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>`;
-    }
-
     function generateFinalTrackingReportHTML(isForDownload = false) {
       const entries = getAllFtEntries(true);
       const m = ftState.majorInstructions;
       const validPerSubjects = (m.perSubject || []).filter(s => (s.subject || '').trim() || (s.instructions || '').trim() || (s.media && s.media.length));
       const filterOpts = getFtFilterOptions(entries, validPerSubjects);
+      const createdByValid = getFilledPeople(ftState.createdByList);
 
-      const createdByValid = (ftState.createdByList || []).filter(p => (p.name || '').trim() || p.photoData);
-
-      // Build Major Instructions sections
       const majorItems = [
         { key: 'mainInstructions', title: '1. Content Final Production Main Instructions', text: m.mainInstructions, media: m.mainInstructionsMedia, listKey: 'ft_maj_main' },
         { key: 'perSubject', title: '2. Content Final Production Per Subject', isPerSubject: true },
@@ -1754,7 +2125,6 @@
         `;
       }).filter(Boolean).join('');
 
-      // Tracking Entries HTML
       const entriesHTML = entries.length ? entries.map((e, idx) => {
         const specNames = (e.specialists || []).map(p => (p.name || '').trim()).filter(Boolean);
         const teacherNames = (e.teachers || []).map(p => (p.name || '').trim()).filter(Boolean);
@@ -1774,7 +2144,6 @@
             </div>
 
             <div class="p-5 space-y-5">
-              <!-- 1. Subject Status -->
               <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
                   <i class="fa-solid fa-sliders"></i> 1. Subject Status
@@ -1795,7 +2164,6 @@
                 </div>
               </div>
 
-              <!-- 2. Content Review -->
               ${((e.contentReview || '').trim() || (e.contentReviewMedia && e.contentReviewMedia.length)) ? `
                 <div class="space-y-2">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -1806,7 +2174,6 @@
                 </div>
               ` : ''}
 
-              <!-- 3. Shooting -->
               ${(e.shooting || '').trim() ? `
                 <div class="space-y-1.5">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -1816,7 +2183,6 @@
                 </div>
               ` : ''}
 
-              <!-- 4. Paper Summary -->
               ${(e.paperSummary || '').trim() ? `
                 <div class="space-y-1.5">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -1826,7 +2192,6 @@
                 </div>
               ` : ''}
 
-              <!-- 5. Ask Teacher Estimated Requests -->
               ${(e.askTeacherRequests || '').trim() ? `
                 <div class="space-y-1.5">
                   <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -1846,7 +2211,6 @@
 
       return `
         <div class="p-6 sm:p-8 bg-white font-sans text-slate-800 space-y-6">
-          <!-- Report Header -->
           <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
             <div class="flex items-center gap-3">
               <img src="https://logopng-omega.vercel.app/file.png" alt="Logo" class="h-11 w-auto object-contain" onerror="this.src='https://placehold.co/120x40?text=Elkheta'">
@@ -1868,13 +2232,11 @@
             </div>
           </div>
 
-          <!-- Created By Section -->
           <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100">
             <span class="block text-[10px] uppercase font-bold tracking-wider text-indigo-700 mb-2">Created By</span>
             ${createdByValid.length ? renderPersonChipsHTML(createdByValid, 'Not specified') : '<span class="text-xs text-slate-400 italic">Not specified</span>'}
           </div>
 
-          <!-- Tracking Entries Filter Bar -->
           ${entries.length ? `
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3 no-print">
               <div class="flex items-center justify-between gap-2">
@@ -1916,12 +2278,10 @@
             </div>
           ` : ''}
 
-          <!-- Tracking Entries -->
           <div class="space-y-5">
             ${entriesHTML}
           </div>
 
-          <!-- Fixed Section: Major Instructions (Always Visible) -->
           <div class="mt-8 p-5 bg-amber-50/70 rounded-2xl border-2 border-amber-200 space-y-4">
             <div class="flex items-center justify-between border-b border-amber-200 pb-3">
               <div>
@@ -1934,7 +2294,6 @@
             ${majorBlocksHTML || '<div class="text-xs text-amber-700/80 italic bg-white/70 p-4 rounded-xl border border-amber-100">No Major Instructions filled yet.</div>'}
           </div>
 
-          <!-- Footer Signature -->
           <div class="mt-10 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
             <span>Generated securely by ECQ Report Builder</span>
             <span>Elkheta Educational Content Quality</span>
@@ -1962,7 +2321,6 @@
       const countEl = document.getElementById('ftPreviewFilterCount');
       if (countEl) countEl.textContent = `Showing ${shown} of ${cards.length} entries`;
 
-      // Per Subject filter inside Major Instructions
       const perSubVal = (ftPreviewFilters.perSubject || '').toLowerCase();
       container.querySelectorAll('.ft-per-subject-card').forEach(card => {
         const cardSub = (card.dataset.subject || '').toLowerCase();
@@ -1986,17 +2344,34 @@
       if (!confirm('Start a new report? Make sure the current report is saved first.')) return;
       document.getElementById('reportForm').reset();
       document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
-      currentTab = 'teacher'; teacherPhotoData = null; currentAvatarPreset = 'male'; mediaFiles = []; revisionQueue = []; editingRevisionId = null; editingReportId = null;
+      currentTab = 'teacher'; teacherPhotoData = null; currentAvatarPreset = 'male'; mediaFiles = [];
+      qualityQueue = []; editingQualityId = null;
+      revisionQueue = []; editingRevisionId = null; editingReportId = null;
+      stdReportedByList = [createEmptyPerson('male')];
+      stdCreatedByList = [createEmptyPerson('male')];
+      stdQualitySpecialistsList = [createEmptyPerson('male')];
+      stdQualityTeachersList = [createEmptyPerson('male')];
+      renderAllStandardPersonLists();
+
+      const qBtn = document.getElementById('qualitySubmitBtn');
+      if (qBtn) qBtn.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add This Quality Report & Start Another';
+      document.getElementById('cancelQualityEditBtn')?.classList.add('hidden');
+
+      const rBtn = document.getElementById('revisionSubmitBtn');
+      if (rBtn) rBtn.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Add This Revision & Start Another';
+      document.getElementById('cancelRevisionEditBtn')?.classList.add('hidden');
+
       ftState = createDefaultFtState();
       ftDraft = createEmptyFtDraft();
       ftEditingEntryId = null;
       ftPreviewFilters = { specialist: '', grade: '', teacher: '', perSubject: '' };
-      renderStagedMediaList(); renderRevisionQueue(); renderFinalTrackingEditor(); switchTab('teacher'); updateLivePreview();
+      renderStagedMediaList(); renderQualityQueue(); renderRevisionQueue(); renderFinalTrackingEditor(); switchTab('teacher'); updateLivePreview();
     }
 
     function getCurrentReportRecord() {
       const value = id => document.getElementById(id)?.value || '';
-      if (currentTab === 'final_tracking') {        syncFtDraftFromInputs();
+      if (currentTab === 'final_tracking') {
+        syncFtDraftFromInputs();
         const entries = getAllFtEntries(true);
         const allSubjects = [...new Set(entries.map(e => (e.subject || '').trim()).filter(Boolean))];
         const allGrades = [...new Set(entries.map(e => (e.grade || '').trim()).filter(Boolean))];
@@ -2030,24 +2405,45 @@
         };
       }
 
+      const reportedByStr = getFilledPeople(stdReportedByList).map(p => p.name).filter(Boolean).join(', ');
+      const createdByStr = getFilledPeople(stdCreatedByList).map(p => p.name).filter(Boolean).join(', ');
+      const qualitySpecStr = getFilledPeople(stdQualitySpecialistsList).map(p => p.name).filter(Boolean).join(', ');
+      const qualityTeacherStr = getFilledPeople(stdQualityTeachersList).map(p => p.name).filter(Boolean).join(', ');
+
       return {
         id: editingReportId || uid('report'),
         type: currentTab, createdAt: new Date().toISOString(),
-        reportedBy: value('reportedBy'), createdBy: value('createdBy'), reportDate: value('reportDate'),
-        grade: value('grade'), subject: value('subject'), qualitySpecialist: value('qualitySpecialist'),
-        qualityTeacherName: value('qualityTeacherName'), teacherName: value('teacherName'),
-        actionRequired: value('actionRequired'), reportDescription: value('reportDescription'),
-        revisionDetails: value('revisionDetails'), teacherPhotoData, currentAvatarPreset,
+        reportedBy: reportedByStr,
+        createdBy: createdByStr,
+        qualitySpecialist: qualitySpecStr,
+        qualityTeacherName: qualityTeacherStr,
+        reportedByList: JSON.parse(JSON.stringify(stdReportedByList)),
+        createdByList: JSON.parse(JSON.stringify(stdCreatedByList)),
+        qualitySpecialistsList: JSON.parse(JSON.stringify(stdQualitySpecialistsList)),
+        qualityTeachersList: JSON.parse(JSON.stringify(stdQualityTeachersList)),
+        reportDate: value('reportDate'),
+        grade: value('grade'),
+        subject: value('subject'),
+        teacherName: value('teacherName'),
+        actionRequired: value('actionRequired'),
+        reportDescription: value('reportDescription'),
+        revisionDetails: value('revisionDetails'),
+        teacherPhotoData, currentAvatarPreset,
         mediaFiles: JSON.parse(JSON.stringify(mediaFiles)),
+        qualityReports: currentTab === 'meeting' ? getAllQualityEntries(true) : [],
         revisions: currentTab === 'revision' ? getAllRevisionEntries(true) : []
       };
     }
 
     async function saveReportToLibrary() {
       const subject = document.getElementById('subject').value.trim();
-      if ((currentTab === 'teacher' || currentTab === 'meeting') && !subject) {
+      if (currentTab === 'teacher' && !subject) {
         alert('Please enter the Subject before saving the report.');
         document.getElementById('subject').focus();
+        return;
+      }
+      if (currentTab === 'meeting' && !getAllQualityEntries(true).length) {
+        alert('Add at least one quality report before saving.');
         return;
       }
       if (currentTab === 'revision' && !getAllRevisionEntries(true).length) {
@@ -2055,13 +2451,24 @@
         return;
       }
       const record = getCurrentReportRecord();
+      if (currentTab === 'meeting') {
+        const entries = record.qualityReports || [];
+        record.subject = [...new Set(entries.map(x => x.subject).filter(Boolean))].join(', ');
+        record.grade = [...new Set(entries.map(x => x.grade).filter(Boolean))].join(', ');
+        record.reportDate = entries[0]?.reportDate || record.reportDate;
+        record.createdBy = [...new Set(entries.flatMap(x => getRevPeople(x, 'createdByList', 'createdBy').map(p => p.name)).filter(Boolean))].join(', ');
+        record.qualitySpecialist = [...new Set(entries.flatMap(x => getRevPeople(x, 'qualitySpecialistsList', 'qualitySpecialist').map(p => p.name)).filter(Boolean))].join(', ');
+        record.qualityTeacherName = [...new Set(entries.flatMap(x => getRevPeople(x, 'qualityTeachersList', 'qualityTeacherName').map(p => p.name)).filter(Boolean))].join(', ');
+        record.mediaFiles = entries.flatMap(x => x.mediaFiles || []);
+      }
       if (currentTab === 'revision') {
         const entries=record.revisions||[];
         record.subject=[...new Set(entries.map(x=>x.subject).filter(Boolean))].join(', ');
         record.grade=[...new Set(entries.map(x=>x.grade).filter(Boolean))].join(', ');
         record.reportDate=entries[0]?.reportDate||record.reportDate;
-        record.qualitySpecialist=entries.find(x=>x.qualitySpecialist)?.qualitySpecialist||'';
-        record.qualityTeacherName=entries.find(x=>x.qualityTeacherName)?.qualityTeacherName||'';
+        record.createdBy=[...new Set(entries.flatMap(x=>getRevPeople(x,'createdByList','createdBy').map(p=>p.name)).filter(Boolean))].join(', ');
+        record.qualitySpecialist=[...new Set(entries.flatMap(x=>getRevPeople(x,'qualitySpecialistsList','qualitySpecialist').map(p=>p.name)).filter(Boolean))].join(', ');
+        record.qualityTeacherName=[...new Set(entries.flatMap(x=>getRevPeople(x,'qualityTeachersList','qualityTeacherName').map(p=>p.name)).filter(Boolean))].join(', ');
         record.mediaFiles=entries.flatMap(x=>x.mediaFiles||[]);
       }
       try {
@@ -2094,9 +2501,9 @@
         const specialist = (document.getElementById('librarySpecialistFilter').value || '').trim().toLowerCase();
         const date = document.getElementById('libraryDateFilter').value;
         const filtered = reports.filter(r => {
-          const nested=Array.isArray(r.revisions)?r.revisions:[];
-          const revisionHay=nested.map(x=>[x.subject,x.grade,x.createdBy,x.qualitySpecialist,x.qualityTeacherName,x.reportDate].join(' ')).join(' ');
-          const hay=[r.subject,r.grade,r.createdBy,r.qualitySpecialist,r.qualityTeacherName,r.teacherName,r.reportedBy,revisionHay].join(' ').toLowerCase();
+          const nested = Array.isArray(r.revisions) && r.revisions.length ? r.revisions : (Array.isArray(r.qualityReports) ? r.qualityReports : []);
+          const nestedHay=nested.map(x=>[x.subject,x.grade,x.createdBy,x.qualitySpecialist,x.qualityTeacherName,x.reportDate].join(' ')).join(' ');
+          const hay=[r.subject,r.grade,r.createdBy,r.qualitySpecialist,r.qualityTeacherName,r.teacherName,r.reportedBy,nestedHay].join(' ').toLowerCase();
           const subjectMatch=!subject||(r.subject||'').toLowerCase().includes(subject)||nested.some(x=>(x.subject||'').toLowerCase().includes(subject));
           const gradeMatch=!grade||(r.grade||'').toLowerCase().includes(grade)||nested.some(x=>(x.grade||'').toLowerCase().includes(grade));
           const teacherMatch=!teacher||(r.qualityTeacherName||r.teacherName||'').toLowerCase().includes(teacher)||nested.some(x=>(x.qualityTeacherName||'').toLowerCase().includes(teacher));
@@ -2109,7 +2516,13 @@
         const labels = {teacher:'Course Assessment',meeting:'Quality Report',revision:'Revisions Report',final_tracking:'Final Revision Tracking'};
         list.innerHTML = filtered.map(r => {
           const badgeCls = r.type==='final_tracking' ? 'bg-indigo-100 text-indigo-800' : r.type==='revision' ? 'bg-emerald-100 text-emerald-800' : r.type==='meeting' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800';
-          const countLabel = r.type==='final_tracking' && r.ftState ? (r.ftState.entries||[]).length + ' tracking entr(ies)' : (r.type==='revision' && r.revisions ? r.revisions.length+' revision(s)' : (r.mediaFiles||[]).length+' attachment(s)');
+          const countLabel = r.type==='final_tracking' && r.ftState
+            ? (r.ftState.entries||[]).length + ' tracking entr(ies)'
+            : (r.type==='revision' && r.revisions
+              ? r.revisions.length + ' revision(s)'
+              : (r.type==='meeting' && Array.isArray(r.qualityReports) && r.qualityReports.length
+                ? r.qualityReports.length + ' quality report(s)'
+                : (r.mediaFiles||[]).length + ' attachment(s)'));
           return `<div class="border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full ${badgeCls}">${labels[r.type]||'Report'}</span><span class="text-xs text-slate-400">${escapeHtml(r.reportDate||'')}</span></div>
@@ -2137,12 +2550,34 @@
           updateLivePreview();
           return;
         }
-        const map={reportedBy:'reportedBy',createdBy:'createdBy',reportDate:'reportDate',grade:'grade',subject:'subject',qualitySpecialist:'qualitySpecialist',qualityTeacherName:'qualityTeacherName',teacherName:'teacherName',actionRequired:'actionRequired',reportDescription:'reportDescription',revisionDetails:'revisionDetails'};
-        Object.entries(map).forEach(([field,id])=>{const el=document.getElementById(id); if(el) el.value=r[field]||'';});
-        currentTab=r.type||'teacher'; revisionQueue=Array.isArray(r.revisions)?JSON.parse(JSON.stringify(r.revisions)):[]; editingRevisionId=null;
-        if(currentTab==='revision'){['createdBy','grade','subject','qualitySpecialist','qualityTeacherName','revisionDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('reportDate').value=new Date().toISOString().split('T')[0];}
-        teacherPhotoData=r.teacherPhotoData||null; currentAvatarPreset=r.currentAvatarPreset||'male'; mediaFiles=currentTab==='revision'?[]:(Array.isArray(r.mediaFiles)?r.mediaFiles:[]);
-        renderStagedMediaList(); renderRevisionQueue(); switchTab(currentTab); closeReportsLibrary(); updateLivePreview();
+        const map={reportDate:'reportDate',grade:'grade',subject:'subject',teacherName:'teacherName',actionRequired:'actionRequired',reportDescription:'reportDescription',revisionDetails:'revisionDetails'};
+        Object.entries(map).forEach(([field,elId])=>{const el=document.getElementById(elId); if(el) el.value=r[field]||'';});
+
+        currentTab=r.type||'teacher';
+        revisionQueue=Array.isArray(r.revisions)?JSON.parse(JSON.stringify(r.revisions)):[];
+        editingRevisionId=null;
+        qualityQueue=Array.isArray(r.qualityReports)?JSON.parse(JSON.stringify(r.qualityReports)):[];
+        editingQualityId=null;
+
+        const isCollectionMeeting = currentTab === 'meeting' && Array.isArray(r.qualityReports) && r.qualityReports.length > 0;
+        if(currentTab==='revision' || isCollectionMeeting){
+          ['grade','subject','reportDescription','revisionDetails'].forEach(elId=>{const el=document.getElementById(elId);if(el)el.value='';});
+          document.getElementById('reportDate').value=new Date().toISOString().split('T')[0];
+          stdReportedByList = [createEmptyPerson('male')];
+          stdCreatedByList = [createEmptyPerson('male')];
+          stdQualitySpecialistsList = [createEmptyPerson('male')];
+          stdQualityTeachersList = [createEmptyPerson('male')];
+        } else {
+          stdReportedByList = normalizePeopleArray(r.reportedByList, r.reportedBy);
+          stdCreatedByList = normalizePeopleArray(r.createdByList, r.createdBy);
+          stdQualitySpecialistsList = normalizePeopleArray(r.qualitySpecialistsList, r.qualitySpecialist);
+          stdQualityTeachersList = normalizePeopleArray(r.qualityTeachersList, r.qualityTeacherName);
+        }
+        renderAllStandardPersonLists();
+
+        teacherPhotoData=r.teacherPhotoData||null; currentAvatarPreset=r.currentAvatarPreset||'male';
+        mediaFiles=(currentTab==='revision'||isCollectionMeeting)?[]:(Array.isArray(r.mediaFiles)?r.mediaFiles:[]);
+        renderStagedMediaList(); renderQualityQueue(); renderRevisionQueue(); switchTab(currentTab); closeReportsLibrary(); updateLivePreview();
       } catch(err) { console.error(err); alert('Could not open this report.'); }
     }
 
@@ -2412,20 +2847,47 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function downloadQualityCollection() {
+      const entries = getAllQualityEntries(true);
+      if (!entries.length) { alert('Add at least one quality report before downloading.'); return; }
+      if (entries.some(q => !q.subject)) { alert('Every quality report must have a Subject before downloading.'); return; }
+      previewMediaRegistry = {};
+      const body = qualityCollectionPreviewHTML(entries);
+      const filterOptions = {
+        subjects: [...new Set(entries.map(q => (q.subject || '').trim()).filter(Boolean))].sort(),
+        grades: [...new Set(entries.map(q => (q.grade || '').trim()).filter(Boolean))].sort(),
+        specialists: [...new Set(entries.flatMap(q => getRevPeople(q, 'qualitySpecialistsList', 'qualitySpecialist').map(p => (p.name || '').trim())).filter(Boolean))].sort(),
+        teachers: [...new Set(entries.flatMap(q => getRevPeople(q, 'qualityTeachersList', 'qualityTeacherName').map(p => (p.name || '').trim())).filter(Boolean))].sort()
+      };
+      const modalAndScript = getStandaloneModalHTMLAndScript(safeJsonForScript(previewMediaRegistry));
+      const full = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quality Reports Collection - Elkheta</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@media print{.no-print{display:none!important}.quality-entry{break-inside:avoid}}</style></head><body class="bg-slate-100 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto mb-4 flex justify-end no-print"><button onclick="window.print()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button></div><div class="max-w-4xl mx-auto mb-4 bg-white border border-slate-200 rounded-xl p-4 no-print"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-slate-800 text-sm">Filter Quality Reports</h2><button type="button" onclick="resetQualityFilters()" class="text-xs font-semibold text-purple-700 hover:underline">Clear filters</button></div><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"><label class="text-xs font-semibold text-slate-600">Filter by subject<select id="filterSubject" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All subjects</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by grade<select id="filterGrade" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All grades</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by specialist<select id="filterSpecialist" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All specialists</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by teacher<select id="filterTeacher" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All teachers</option></select></label></div><p id="filterCount" class="text-xs text-slate-500 mt-3"></p></div><div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">${body}</div>${modalAndScript}<script>const qualityFilterOptions=${safeJsonForScript(filterOptions)};function populateQualityFilter(id,values){const select=document.getElementById(id);values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);});}populateQualityFilter('filterSubject',qualityFilterOptions.subjects);populateQualityFilter('filterGrade',qualityFilterOptions.grades);populateQualityFilter('filterSpecialist',qualityFilterOptions.specialists);populateQualityFilter('filterTeacher',qualityFilterOptions.teachers);function applyQualityFilters(){const subject=document.getElementById('filterSubject').value.toLowerCase(),grade=document.getElementById('filterGrade').value.toLowerCase(),specialist=document.getElementById('filterSpecialist').value.toLowerCase(),teacher=document.getElementById('filterTeacher').value.toLowerCase();let shown=0;document.querySelectorAll('.quality-entry').forEach(card=>{const cardSpecs=(card.dataset.specialist||'').toLowerCase().split('|||').filter(Boolean);const cardTeachers=(card.dataset.teacher||'').toLowerCase().split('|||').filter(Boolean);const ok=(!subject||(card.dataset.subject||'').toLowerCase()===subject)&&(!grade||(card.dataset.grade||'').toLowerCase()===grade)&&(!specialist||cardSpecs.includes(specialist))&&(!teacher||cardTeachers.includes(teacher));card.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('filterCount').textContent='Showing '+shown+' of '+document.querySelectorAll('.quality-entry').length+' quality reports';}function resetQualityFilters(){['filterSubject','filterGrade','filterSpecialist','filterTeacher'].forEach(id=>document.getElementById(id).value='');applyQualityFilters();}['filterSubject','filterGrade','filterSpecialist','filterTeacher'].forEach(id=>document.getElementById(id).addEventListener('change',applyQualityFilters));applyQualityFilters();<\/script></body></html>`;
+      const blob = new Blob([full], { type: 'text/html;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url;
+      const singleName = entries.length === 1 ? 'Quality_Report_' + entries[0].subject.replace(/[^a-zA-Z0-9]/g, '_') + '_' : 'Quality_Reports_Collection_';
+      a.download = singleName + new Date().toISOString().split('T')[0] + '.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function downloadRevisionCollection(){
       const entries=getAllRevisionEntries(true);
       if(!entries.length){alert('Add at least one revision before downloading.');return;}
       if(entries.some(r=>!r.subject)){alert('Every revision must have a Subject before downloading.');return;}
       previewMediaRegistry = {};
       const body=revisionCollectionPreviewHTML(entries);
-      const filterOptions={subjects:[...new Set(entries.map(r=>(r.subject||'').trim()).filter(Boolean))].sort(),grades:[...new Set(entries.map(r=>(r.grade||'').trim()).filter(Boolean))].sort(),teachers:[...new Set(entries.map(r=>(r.qualityTeacherName||'').trim()).filter(Boolean))].sort()};
+      const filterOptions={
+        subjects:[...new Set(entries.map(r=>(r.subject||'').trim()).filter(Boolean))].sort(),
+        grades:[...new Set(entries.map(r=>(r.grade||'').trim()).filter(Boolean))].sort(),
+        teachers:[...new Set(entries.flatMap(r=>getRevPeople(r,'qualityTeachersList','qualityTeacherName').map(p=>(p.name||'').trim())).filter(Boolean))].sort()
+      };
       const modalAndScript = getStandaloneModalHTMLAndScript(safeJsonForScript(previewMediaRegistry));
-      const full=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Revisions Reports Collection - Elkheta</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@media print{.no-print{display:none!important}.revision-entry{break-inside:avoid}}</style></head><body class="bg-slate-100 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto mb-4 flex justify-end no-print"><button onclick="window.print()" class="bg-sky-600 text-white px-4 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button></div><div class="max-w-4xl mx-auto mb-4 bg-white border border-slate-200 rounded-xl p-4 no-print"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-slate-800 text-sm">Filter Revisions</h2><button type="button" onclick="resetRevisionFilters()" class="text-xs font-semibold text-sky-700 hover:underline">Clear filters</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold text-slate-600">Filter by subject<select id="filterSubject" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All subjects</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by grade<select id="filterGrade" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All grades</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by teacher<select id="filterTeacher" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All teachers</option></select></label></div><p id="filterCount" class="text-xs text-slate-500 mt-3"></p></div><div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">${body}</div>${modalAndScript}<script>const revisionFilterOptions=${safeJsonForScript(filterOptions)};function populateRevisionFilter(id,values){const select=document.getElementById(id);values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);});}populateRevisionFilter('filterSubject',revisionFilterOptions.subjects);populateRevisionFilter('filterGrade',revisionFilterOptions.grades);populateRevisionFilter('filterTeacher',revisionFilterOptions.teachers);function applyRevisionFilters(){const subject=document.getElementById('filterSubject').value.toLowerCase(),grade=document.getElementById('filterGrade').value.toLowerCase(),teacher=document.getElementById('filterTeacher').value.toLowerCase();let shown=0;document.querySelectorAll('.revision-entry').forEach(card=>{const ok=(!subject||(card.dataset.subject||'').toLowerCase()===subject)&&(!grade||(card.dataset.grade||'').toLowerCase()===grade)&&(!teacher||(card.dataset.teacher||'').toLowerCase()===teacher);card.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('filterCount').textContent='Showing '+shown+' of '+document.querySelectorAll('.revision-entry').length+' revisions';}function resetRevisionFilters(){['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).value='');applyRevisionFilters();}['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).addEventListener('change',applyRevisionFilters));applyRevisionFilters();<\/script></body></html>`;
+      const full=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Revisions Reports Collection - Elkheta</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@media print{.no-print{display:none!important}.revision-entry{break-inside:avoid}}</style></head><body class="bg-slate-100 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto mb-4 flex justify-end no-print"><button onclick="window.print()" class="bg-sky-600 text-white px-4 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Print / Save as PDF</button></div><div class="max-w-4xl mx-auto mb-4 bg-white border border-slate-200 rounded-xl p-4 no-print"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-slate-800 text-sm">Filter Revisions</h2><button type="button" onclick="resetRevisionFilters()" class="text-xs font-semibold text-sky-700 hover:underline">Clear filters</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold text-slate-600">Filter by subject<select id="filterSubject" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All subjects</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by grade<select id="filterGrade" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All grades</option></select></label><label class="text-xs font-semibold text-slate-600">Filter by teacher<select id="filterTeacher" class="mt-1 w-full border border-slate-300 rounded-lg p-2 bg-white text-sm"><option value="">All teachers</option></select></label></div><p id="filterCount" class="text-xs text-slate-500 mt-3"></p></div><div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">${body}</div>${modalAndScript}<script>const revisionFilterOptions=${safeJsonForScript(filterOptions)};function populateRevisionFilter(id,values){const select=document.getElementById(id);values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;select.appendChild(option);});}populateRevisionFilter('filterSubject',revisionFilterOptions.subjects);populateRevisionFilter('filterGrade',revisionFilterOptions.grades);populateRevisionFilter('filterTeacher',revisionFilterOptions.teachers);function applyRevisionFilters(){const subject=document.getElementById('filterSubject').value.toLowerCase(),grade=document.getElementById('filterGrade').value.toLowerCase(),teacher=document.getElementById('filterTeacher').value.toLowerCase();let shown=0;document.querySelectorAll('.revision-entry').forEach(card=>{const cardTeachers=(card.dataset.teacher||'').toLowerCase().split('|||').filter(Boolean);const ok=(!subject||(card.dataset.subject||'').toLowerCase()===subject)&&(!grade||(card.dataset.grade||'').toLowerCase()===grade)&&(!teacher||cardTeachers.includes(teacher));card.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('filterCount').textContent='Showing '+shown+' of '+document.querySelectorAll('.revision-entry').length+' revisions';}function resetRevisionFilters(){['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).value='');applyRevisionFilters();}['filterSubject','filterGrade','filterTeacher'].forEach(id=>document.getElementById(id).addEventListener('change',applyRevisionFilters));applyRevisionFilters();<\/script></body></html>`;
       const blob=new Blob([full],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Revisions_Reports_Collection_'+new Date().toISOString().split('T')[0]+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
 
     function downloadReport() {
       if (currentTab === 'final_tracking') { downloadFinalTrackingReport(); return; }
+      if (currentTab === 'meeting') { downloadQualityCollection(); return; }
       if (currentTab === 'revision') { downloadRevisionCollection(); return; }
       previewMediaRegistry = {};
       const reportBodyContent = generateReportHTMLString(true);
