@@ -35,13 +35,13 @@
 <body>
 <header class="top"><div class="topin"><div class="brand"><img class="logo" src="https://elkheta.com/img/logo.e87307fb.png" alt="شعار منصة الخطة" onerror="this.style.display='none'"><div><h1>Following up "Ask a Teacher"</h1><small>EMPLOYEE PERFORMANCE • DAILY FOLLOW-UP</small></div></div><div class="actions"><a class="btn" href="https://elkheta.org/admin/ask-teacher-answer" target="_blank" rel="noopener">🌐 فتح لوحة الشات</a><button class="btn main" id="sheetSyncBtn">↻ تحديث بيانات Google Sheets</button><button class="btn" id="exportBtn">⬇️ تصدير العرض</button></div></div></header>
 <main class="wrap">
-<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>راجعي نشاط كل موظف يوميًا وشهريًا، قارني عدد الشاتات الفريدة بعدد الردود، وابحثي في سجلات المحادثات وافتحي الشات الأصلي مباشرة.</p><div class="note">🔒 الكود يجلب آخر 30 يومًا مباشرةً من المنصة وقت التشغيل، ولا يستخدم قاعدة بيانات محلية ولا يحفظ الردود.</div></section>
+<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>التقارير مقسمة إلى اليوم، وآخر 7 أيام، وآخر 30 يومًا. كل تقرير له كود استخراج واحد وملف واحد فقط لعرض جميع الجداول والتفاصيل التابعة له.</p><div class="note">🔒 الكود يجلب آخر 30 يومًا مباشرةً من المنصة وقت التشغيل، ولا يستخدم قاعدة بيانات محلية ولا يحفظ الردود.</div></section>
 <nav class="quick-nav" aria-label="الانتقال بين التقارير">
-  <a href="#todaySection">☀️ تقرير اليوم</a>
+  <a href="#todaySection">☀️ تقرير اليوم</a><a href="#extractTools">⚙️ أكواد الاستخراج</a>
   <a href="#weeklySection">📆 التقرير الأسبوعي</a>
   <a href="#monthlySection">📊 آخر 30 يومًا</a>
 </nav>
-<details class="tools-accordion">
+<details class="tools-accordion" id="extractTools">
   <summary>⚙️ أدوات استخراج التقارير — افتحي القسم لنسخ كود اليوم أو الأسبوع أو آخر 30 يومًا</summary>
   <div class="tools-accordion-body">
 <section class="panel codepanel">
@@ -162,7 +162,7 @@
 </div>
 <div class="legacy-inputs" hidden>
 <input id="dailyFile" type="file"><input id="summaryFile" type="file"><input id="detailsFile" type="file">
-</div><div class="uploadfoot"><div class="status" id="uploadStatus">ارفعي اليومي والملخص أولًا. ملف التفاصيل اختياري لفتح الشاتات.</div><div class="actions"><button class="btn" id="clearBtn">مسح الاختيارات</button><button class="btn main" id="importBtn">✅ استيراد وعرض البيانات</button></div></div><div class="chips" id="fileChips"></div></section>
+</div><div class="uploadfoot"><div class="status" id="uploadStatus">ارفعي اليومي والملخص أولًا. ملف التفاصيل اختياري لفتح الشاتات.</div><div class="actions"><button class="btn" id="clearBtn">مسح الاختيارات</button><button class="btn main" id="importBtn">✅ تحميل الملف وعرض كل البيانات</button></div></div><div class="chips" id="fileChips"></div></section>
 <section class="kpis"><div class="kpi"><span class="sym">👥</span><label>الموظفون</label><strong id="kEmployees">—</strong></div><div class="kpi"><span class="sym">💬</span><label>مجموع الشاتات الفريدة اليومية عبر الأيام</label><strong id="kChats">—</strong></div><div class="kpi"><span class="sym">✉️</span><label>إجمالي الردود</label><strong id="kReplies">—</strong></div><div class="kpi"><span class="sym">📆</span><label>الأيام المسجلة</label><strong id="kDays">—</strong></div></section>
 <details class="advanced-filters"><summary>🔎 فلاتر التقرير الشهري والبحث</summary><section class="filters"><div class="field"><label for="day">📅 اليوم</label><input type="date" id="day"></div><div class="field"><label for="employee">👤 الموظف</label><select id="employee"><option value="all">كل الموظفين</option></select></div><div class="field"><label for="search">🔎 بحث</label><input id="search" type="search" placeholder="اسم الموظف أو رقمه أو رقم الشات"></div></section></details>
 <nav class="tabs"><button class="tab active" data-tab="daily">📅 الأداء اليومي</button><button class="tab" data-tab="summary">🏆 ملخص الموظفين</button><button class="tab" data-tab="details">💬 سجلات الشات</button><button class="tab" data-tab="subjects">📚 مقارنة المواد</button></nav>
