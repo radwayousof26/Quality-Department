@@ -43,12 +43,13 @@
 .weekly-filters select:disabled{opacity:.75;cursor:not-allowed}
 @media(max-width:650px){.report-tabs{top:70px}.report-tab-btn{min-width:100%}.weekly-filters{grid-template-columns:1fr}}
 
+#todayCodePanel{display:none!important}#todaySection>.dropgrid,#todaySection>.legacy-inputs,#todaySection>.uploadfoot{display:none!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin"><div class="brand"><img class="logo" src="https://www.alkheta.com/logo.png" alt="شعار منصة الخطة" decoding="async" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='https://gust-production.s3.amazonaws.com/uploads/startup/logo_image/1272379/1.png'"><div><h1>Following up "Ask a Teacher"</h1><small>EMPLOYEE PERFORMANCE • DAILY FOLLOW-UP</small></div></div><div class="actions"><a class="btn" href="https://elkheta.org/admin/ask-teacher-answer" target="_blank" rel="noopener">🌐 فتح لوحة الشات</a><button class="btn main" id="sheetSyncBtn">↻ تحديث بيانات Google Sheets</button><button class="btn" id="exportBtn">⬇️ تصدير العرض</button></div></div></header>
 <main class="wrap">
-<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>اختاري تبويب التقرير المطلوب. ستجدين داخله كود الاستخراج، وملف الرفع الواحد، والفلاتر والجداول الخاصة به.</p><div class="note">🔒 التقرير اليومي يُحفظ بتاريخ مستقل في Google Sheets، ويمكن الرجوع إلى أي يوم سابق من قائمة اليوم المحفوظ.</div></section>
+<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>يُحفظ التقرير اليومي تلقائيًا كل يوم في Google Sheets. اختاري أي تاريخ محفوظ لعرض كل تفاصيله، مع بقاء التقارير الأخرى يدوية عند الحاجة.</p><div class="note">🔒 التقرير اليومي يُحفظ بتاريخ مستقل في Google Sheets، ويمكن الرجوع إلى أي يوم سابق من قائمة اليوم المحفوظ.</div></section>
 <nav class="report-tabs" aria-label="أقسام التقارير الرئيسية">
   <button class="report-tab-btn active" type="button" data-report-tab="today">☀️ تقرير اليوم</button>
   <button class="report-tab-btn" type="button" data-report-tab="weekly">📆 التقرير الأسبوعي</button>
