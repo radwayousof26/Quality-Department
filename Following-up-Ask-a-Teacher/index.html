@@ -677,7 +677,7 @@ function download(name,heads,rows){const q=v=>'\"'+String(v??'').replace(/\"/g,'
 function exportView(){if(!$('dailyView').classList.contains('hidden')){const d=$('day').value;const a=state.daily.filter(x=>x.date===d);download('Following_up_Daily_'+d+'.csv',['التاريخ','رقم الموظف','اسم الموظف','الشاتات الفريدة','إجمالي الردود'],a.map(x=>[x.date,x.employeeId,x.employeeName,x.chats,x.replies]))}else if(!$('summaryView').classList.contains('hidden'))download('Following_up_Period_Summary.csv',['رقم الموظف','اسم الموظف','الشاتات الفريدة طوال الفترة','مجموع الشاتات الفريدة اليومية عبر الأيام','إجمالي الردود','أيام النشاط'],state.summary.map(x=>[x.employeeId,x.employeeName,x.uniqueChats,x.dailyChatOccurrences??x.uniqueChats,x.replies,x.activeDays]));else download('Following_up_Chat_Details.csv',['رقم الشات','التاريخ','وقت الرد UTC','رقم الموظف','رقم الرسالة','رقم السؤال'],state.details.map(x=>[x.chatId,x.date,x.time,x.employeeId,x.messageId,x.questionId]))}
 
 // مزامنة تقارير Ask a Teacher من Google Sheets عبر Google Apps Script JSONP.
-const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxUOGS3IuiBARn_X2cp32Ku2j2C20ksU9uKy-OeMOT2AneCUHFw40m1ih3j48JhaB_dsA/exec';
+const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyBggGdJCCk47hJO-mmhKEsMH_L86pTLc5eYudEJLWokyBekpDy6NWR1XvDlkcdhQ_v/exec';
 async function loadGoogleSheetData(){
   let endpoint = GOOGLE_SHEETS_WEB_APP_URL || localStorage.getItem('askTeacherSheetsWebAppUrl') || '';
   if(!endpoint){
