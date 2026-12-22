@@ -81,7 +81,7 @@
     <div class="kpi"><span class="sym">✉️</span><label>ردود الموظفين في اليوم المحدد</label><strong id="todayRepliesTotal">—</strong></div>
   </div>
   <div class="field" style="max-width:300px;margin:10px 0 14px">
-    <label for="todayReportDate">📅 اختاري يومًا محفوظًا لعرض تقريره</label>
+    <label for="todayReportDate">📅 اختاري يومًا محفوظًا لعرض تقريره</label><small style="display:block;color:#77736a;margin-top:4px">كل تاريخ يمثل تقريرًا يوميًا من 12:00 صباحًا في ذلك اليوم حتى 2:00 صباحًا من اليوم التالي.</small>
     <select id="todayReportDate" title="اختاري أي يوم محفوظ في Google Sheets"><option value="">آخر يوم محفوظ</option></select>
   </div>
   <div class="dropgrid one-file-grid">
@@ -742,8 +742,8 @@ async function loadGoogleSheetData(){
   state.todayDate=payload.today||'تقرير اليوم';
   update();renderToday();
   $('importBadge').textContent='☁️ متصل بـ Google Sheets';
-  $('uploadStatus').textContent='تم تحميل بيانات آخر 30 يومًا مباشرة من Google Sheets.';
-  $('todayUploadStatus').textContent='تم تحميل بيانات اليوم مباشرة من Google Sheets.';
+  $('uploadStatus').textContent='تم تحميل الأرشيف المحفوظ من Google Sheets.';
+  $('todayUploadStatus').textContent='تم تحميل الأرشيف اليومي مباشرة من Google Sheets.';
   $('fileChips').innerHTML='<span class="chip">☁️ مصدر البيانات: Google Sheets</span>';
   if(payload.runLog){
     $('todayUploadStatus').textContent+=' آخر تشغيل: '+(payload.runLog.generatedAt||'')+' — المحادثات المفحوصة: '+(payload.runLog.conversationsChecked||0)+' — الفشل: '+(payload.runLog.failedConversations||0)+'.';
