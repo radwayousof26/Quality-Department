@@ -48,7 +48,7 @@
 <body>
 <header class="top"><div class="topin"><div class="brand"><img class="logo" src="https://www.alkheta.com/logo.png" alt="شعار منصة الخطة" decoding="async" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='https://gust-production.s3.amazonaws.com/uploads/startup/logo_image/1272379/1.png'"><div><h1>Following up "Ask a Teacher"</h1><small>EMPLOYEE PERFORMANCE • DAILY FOLLOW-UP</small></div></div><div class="actions"><a class="btn" href="https://elkheta.org/admin/ask-teacher-answer" target="_blank" rel="noopener">🌐 فتح لوحة الشات</a><button class="btn main" id="sheetSyncBtn">↻ تحديث بيانات Google Sheets</button><button class="btn" id="exportBtn">⬇️ تصدير العرض</button></div></div></header>
 <main class="wrap">
-<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>اختاري تبويب التقرير المطلوب. ستجدين داخله كود الاستخراج، وملف الرفع الواحد، والفلاتر والجداول الخاصة به.</p><div class="note">🔒 الكود يجلب آخر 30 يومًا مباشرةً من المنصة وقت التشغيل، ولا يستخدم قاعدة بيانات محلية ولا يحفظ الردود.</div></section>
+<section class="hero"><span class="eyebrow">✨ EMPLOYEE PERFORMANCE</span><h2>متابعة أداء فريق Ask a Teacher</h2><p>اختاري تبويب التقرير المطلوب. ستجدين داخله كود الاستخراج، وملف الرفع الواحد، والفلاتر والجداول الخاصة به.</p><div class="note">🔒 التقرير اليومي يُحفظ بتاريخ مستقل في Google Sheets، ويمكن الرجوع إلى أي يوم سابق من قائمة اليوم المحفوظ.</div></section>
 <nav class="report-tabs" aria-label="أقسام التقارير الرئيسية">
   <button class="report-tab-btn active" type="button" data-report-tab="today">☀️ تقرير اليوم</button>
   <button class="report-tab-btn" type="button" data-report-tab="weekly">📆 التقرير الأسبوعي</button>
@@ -71,7 +71,7 @@
 </section>
 <section class="panel" id="todaySection">
   <div class="head">
-    <div><h3>☀️ أداء اليوم فقط</h3><p>قسم مستقل عن تقارير آخر 30 يومًا. يعرض أداء كل موظف، ورسائل الطلاب حسب المادة، وزمن الانتظار من آخر رسالة للطالب إلى أول رد بشري بعدها (وليس مدة الكتابة الفعلية).</p></div>
+    <div><h3>☀️ أداء اليوم فقط</h3><p>اختاري أي يوم محفوظ سابقًا لعرض أداء الموظفين ورسائل الطلاب حسب المادة وزمن الانتظار من آخر رسالة للطالب إلى أول رد بشري بعدها (وليس مدة الكتابة الفعلية).</p></div>
     <span class="chip" id="todayDateChip">📅 لم يتم تحميل تقرير اليوم</span>
   </div>
   <div class="kpis">
@@ -92,7 +92,7 @@
   </div>
   <details class="advanced-filters"><summary>🔎 الفلاتر والبحث المتقدم</summary>
   <div class="filters today-filters">
-    <div class="field"><label for="todayReportDate">📅 يوم التقرير (من الملف)</label><input type="date" id="todayReportDate" disabled title="تقرير اليوم يحتوي تاريخًا واحدًا يحدده ملف الاستخراج"></div>
+    <div class="field"><label for="todayReportDate">📅 اليوم المحفوظ</label><input type="date" id="todayReportDate" title="اختاري أي يوم محفوظ في Google Sheets"></div>
     <div class="field"><label for="todaySubjectFilter">📚 فلترة بالمادة والصف الدراسي</label><select id="todaySubjectFilter"><option value="all">كل المواد</option></select></div>
     <div class="field"><label for="todayEmployeeFilter">👤 اختيار الموظف</label><select id="todayEmployeeFilter"><option value="all">كل الموظفين</option></select></div>
     <div class="field"><label for="todayChatFilter">🔎 البحث برقم الشات</label><input id="todayChatFilter" type="search" inputmode="numeric" placeholder="اكتبي رقم الشات"></div>
@@ -254,7 +254,28 @@ function cairoDateTime(value){
 }
 function renderToday(){
   const statusDefs=[['pending','قيد الانتظار'],['reopened','أعيد فتحها'],['answered','تم الرد'],['resolved','تم الحل']];
-  $('todayDateChip').textContent=state.todayDate?'📅 '+state.todayDate:'📅 لم يتم تحميل تقرير اليوم';if($('todayReportDate')&&/^\d{4}-\d{2}-\d{2}$/.test(state.todayDate))$('todayReportDate').value=state.todayDate;
+  const dateSelect = $('todayReportDate');
+  const allDailyArrays = [
+    state.todayEmployees, state.todayStatuses, state.todaySubjects,
+    state.hourlyIncomingChats, state.todayReplyDetails, state.todayResponseDetails,
+    state.hourlyStudentMessages
+  ];
+  const availableDates = [...new Set(allDailyArrays.flat().map(x => String(x.date || '')).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+  const previousDate = dateSelect.value || '';
+  dateSelect.innerHTML = availableDates.slice().reverse().map(d => '<option value="' + safe(d) + '">' + safe(d) + '</option>').join('');
+  const selectedDate = availableDates.includes(previousDate)
+    ? previousDate
+    : (availableDates.includes(state.todayDate) ? state.todayDate : (availableDates[availableDates.length - 1] || ''));
+  dateSelect.value = selectedDate;
+  if (selectedDate) state.todayDate = selectedDate;
+  $('todayDateChip').textContent = selectedDate ? '📅 ' + selectedDate : '📅 لا توجد أيام محفوظة بعد';
+  const todayEmployees = state.todayEmployees.filter(x => String(x.date || '') === selectedDate);
+  const todayStatuses = state.todayStatuses.filter(x => String(x.date || '') === selectedDate);
+  const todaySubjects = state.todaySubjects.filter(x => String(x.date || '') === selectedDate);
+  const hourlyIncomingChats = state.hourlyIncomingChats.filter(x => String(x.date || '') === selectedDate);
+  const hourlyStudentMessages = state.hourlyStudentMessages.filter(x => String(x.date || '') === selectedDate);
+  const todayReplyDetails = state.todayReplyDetails.filter(x => String(x.date || '') === selectedDate);
+  const todayResponseDetails = state.todayResponseDetails.filter(x => String(x.date || '') === selectedDate);
   const selectedSubject=$('todaySubjectFilter').value;
   const selectedEmployee=$('todayEmployeeFilter').value||'all';
   const chatTerm=$('todayChatFilter').value.trim().toLowerCase();
@@ -262,7 +283,7 @@ function renderToday(){
   const norm=v=>String(v??'').toLowerCase().trim();
   const subjectKey=x=>String(x.grade||'غير محدد')+' | '+String(x.subjectName||'غير محددة');
   const subjectOptions=new Map();
-  [...state.todaySubjects,...state.hourlyIncomingChats,...state.hourlyStudentMessages,...state.todayReplyDetails,...state.todayResponseDetails].forEach(x=>{
+  [...todaySubjects,...hourlyIncomingChats,...hourlyStudentMessages,...todayReplyDetails,...todayResponseDetails].forEach(x=>{
     const key=subjectKey(x);
     if(x.subjectName)subjectOptions.set(key,key);
   });
@@ -274,7 +295,7 @@ function renderToday(){
   const subjectMatches=x=>activeSubject==='all'||subjectKey(x)===activeSubject;
 
   const employeeOptions=new Map();
-  [...state.todayEmployees,...state.todayReplyDetails,...state.todayResponseDetails].forEach(x=>{
+  [...todayEmployees,...todayReplyDetails,...todayResponseDetails].forEach(x=>{
     const id=String(x.employeeId||'');
     if(id&&!employeeOptions.has(id))employeeOptions.set(id,String(x.employeeName||id));
   });
@@ -296,19 +317,19 @@ function renderToday(){
     if(timeBand==='gte60')return m>=60;
     return true;
   };
-  $('todayEmployeesCount').textContent=fmt(state.todayEmployees.length);
-  $('todayChatsTotal').textContent=fmt(state.todayEmployees.reduce((sum,x)=>sum+x.chats,0));
-  $('todayRepliesTotal').textContent=fmt(state.todayEmployees.reduce((sum,x)=>sum+x.replies,0));
+  $('todayEmployeesCount').textContent=fmt(todayEmployees.length);
+  $('todayChatsTotal').textContent=fmt(todayEmployees.reduce((sum,x)=>sum+x.chats,0));
+  $('todayRepliesTotal').textContent=fmt(todayEmployees.reduce((sum,x)=>sum+x.replies,0));
 
-  const replyRows=state.todayReplyDetails.filter(x=>subjectMatches(x)&&searchMatches(x));
-  const responseRows=state.todayResponseDetails.filter(x=>subjectMatches(x)&&searchMatches(x)&&timeMatches(x));
+  const replyRows=todayReplyDetails.filter(x=>subjectMatches(x)&&searchMatches(x));
+  const responseRows=todayResponseDetails.filter(x=>subjectMatches(x)&&searchMatches(x)&&timeMatches(x));
   const chatIdMatches=new Set(replyRows.map(x=>String(x.employeeId)));
   const chatEmployeeIds=new Set();
   if(chatTerm){
-    state.todayReplyDetails.filter(x=>String(x.chatId||'').toLowerCase().includes(chatTerm)&&subjectMatches(x)).forEach(x=>chatEmployeeIds.add(String(x.employeeId)));
-    state.todayResponseDetails.filter(x=>String(x.chatId||'').toLowerCase().includes(chatTerm)&&subjectMatches(x)).forEach(x=>chatEmployeeIds.add(String(x.employeeId)));
+    todayReplyDetails.filter(x=>String(x.chatId||'').toLowerCase().includes(chatTerm)&&subjectMatches(x)).forEach(x=>chatEmployeeIds.add(String(x.employeeId)));
+    todayResponseDetails.filter(x=>String(x.chatId||'').toLowerCase().includes(chatTerm)&&subjectMatches(x)).forEach(x=>chatEmployeeIds.add(String(x.employeeId)));
   }
-  const hasReplyLog=state.todayReplyDetails.length>0;
+  const hasReplyLog=todayReplyDetails.length>0;
   let employees;
   if(hasReplyLog&&(activeSubject!=='all'||activeEmployee!=='all'||chatTerm)){
     const grouped=new Map();
@@ -317,13 +338,13 @@ function renderToday(){
       if(!grouped.has(key))grouped.set(key,{employeeId:key,employeeName:x.employeeName||'غير معروف',chats:new Set(),replies:0});
       const item=grouped.get(key);item.chats.add(String(x.chatId));item.replies++;
     });
-    employees=[...grouped.values()].map(x=>({employeeId:x.employeeId,employeeName:x.employeeName,chats:x.chats.size,replies:x.replies,answered:'—',resolved:'—',pending:'—',reopened:'—',measuredChats:state.todayResponseDetails.filter(r=>String(r.employeeId)===x.employeeId&&subjectMatches(r)&&timeMatches(r)).length,avgResponseMinutes:'',medianResponseMinutes:''}));
+    employees=[...grouped.values()].map(x=>({employeeId:x.employeeId,employeeName:x.employeeName,chats:x.chats.size,replies:x.replies,answered:'—',resolved:'—',pending:'—',reopened:'—',measuredChats:todayResponseDetails.filter(r=>String(r.employeeId)===x.employeeId&&subjectMatches(r)&&timeMatches(r)).length,avgResponseMinutes:'',medianResponseMinutes:''}));
     employees.forEach(x=>{
-      const times=state.todayResponseDetails.filter(r=>String(r.employeeId)===String(x.employeeId)&&subjectMatches(r)&&timeMatches(r)).map(r=>Number(r.minutes)).filter(Number.isFinite).sort((a,b)=>a-b);
+      const times=todayResponseDetails.filter(r=>String(r.employeeId)===String(x.employeeId)&&subjectMatches(r)&&timeMatches(r)).map(r=>Number(r.minutes)).filter(Number.isFinite).sort((a,b)=>a-b);
       if(times.length){x.avgResponseMinutes=times.reduce((a,b)=>a+b,0)/times.length;const mid=Math.floor(times.length/2);x.medianResponseMinutes=times.length%2?times[mid]:(times[mid-1]+times[mid])/2;}
     });
   }else{
-    employees=state.todayEmployees.filter(x=>{
+    employees=todayEmployees.filter(x=>{
       const direct=employeeMatches(x);
       return direct&&(!chatTerm||chatEmployeeIds.has(String(x.employeeId)));
     }).filter(x=>activeSubject==='all'||(hasReplyLog&&chatIdMatches.has(String(x.employeeId))));
@@ -334,18 +355,18 @@ function renderToday(){
     ?'<table><thead><tr><th>#</th><th>الموظف</th><th>رقم الموظف</th><th>الشاتات</th><th>الردود</th><th>شاتات قيس لها الزمن</th><th>متوسط زمن الرد</th><th>وسيط زمن الرد</th></tr></thead><tbody>'+
       employees.map((x,i)=>'<tr><td>'+fmt(i+1)+'</td><td><b><span class="person">👤</span>'+safe(x.employeeName)+'</b></td><td class="num">'+safe(x.employeeId)+'</td><td class="num"><b>'+fmt(x.chats)+'</b></td><td class="num">'+fmt(x.replies)+'</td><td class="num">'+fmt(x.measuredChats)+'</td><td class="num"><b>'+responseTimeLabel(x.avgResponseMinutes)+'</b></td><td class="num">'+responseTimeLabel(x.medianResponseMinutes)+'</td></tr>').join('')+
       '</tbody></table>'
-    :'<div class="empty">'+(!state.todayEmployees.length?'لم يتم تحميل تقرير أداء اليوم.':(!hasReplyLog&&activeSubject!=='all'?'لإظهار أداء الموظفين داخل مادة محددة، ارفعي ملف سجلات ردود الشات التفصيلي.':'لا توجد نتائج مطابقة للفلاتر الحالية.'))+'</div>';
+    :'<div class="empty">'+(!todayEmployees.length?'لم يتم تحميل تقرير أداء اليوم.':(!hasReplyLog&&activeSubject!=='all'?'لإظهار أداء الموظفين داخل مادة محددة، ارفعي ملف سجلات ردود الشات التفصيلي.':'لا توجد نتائج مطابقة للفلاتر الحالية.'))+'</div>';
 
-  const statusMap=new Map(state.todayStatuses.map(x=>[x.status,x]));
+  const statusMap=new Map(todayStatuses.map(x=>[x.status,x]));
   const totalStatuses=statusDefs.reduce((sum,item)=>sum+(statusMap.has(item[0])?statusMap.get(item[0]).count:0),0);
   $('todayStatusCountLabel').textContent=fmt(totalStatuses)+' محادثة';
-  $('todayStatusesTable').innerHTML=state.todayStatuses.length
+  $('todayStatusesTable').innerHTML=todayStatuses.length
     ?'<table><thead><tr><th>الحالة</th><th>عدد الشاتات التي تلقت ردًا اليوم</th></tr></thead><tbody>'+
       statusDefs.map(([key,label])=>'<tr><td><b>'+label+'</b></td><td class="num">'+fmt(statusMap.has(key)?statusMap.get(key).count:0)+'</td></tr>').join('')+
       '</tbody></table>'
     :'<div class="empty">لم يتم تحميل تقرير حالات اليوم.</div>';
 
-  const subjectRows=state.todaySubjects.filter(subjectMatches).sort((a,b)=>b.messages-a.messages||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.subjectName).localeCompare(String(b.subjectName),'ar'));
+  const subjectRows=todaySubjects.filter(subjectMatches).sort((a,b)=>b.messages-a.messages||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.subjectName).localeCompare(String(b.subjectName),'ar'));
   const incomingByKey=new Map(subjectRows.map(x=>[subjectKey(x),x.messages]));
   const compareGroups=new Map();
   replyRows.forEach(x=>{
@@ -370,7 +391,7 @@ function renderToday(){
         const leader=x.leaders.length===1?'<span class="leader">👤 '+safe(x.leaders[0].employeeName)+' ('+fmt(x.leaders[0].replies)+')</span>':x.leaders.length>1?'<span class="chip">تعادل بين '+x.leaders.map(y=>safe(y.employeeName)).join(' و ')+'</span>':'—';
         return '<tr><td>'+safe(x.grade)+'</td><td><b>'+safe(x.subjectName)+'</b></td><td class="num">'+fmt(incoming)+'</td><td class="num"><b>'+fmt(x.totalReplies)+'</b></td><td class="num">'+fmt(x.staff.length)+'</td><td>'+leader+'</td><td>'+x.staff.map(y=>'<span class="chip">👤 '+safe(y.employeeName)+': '+fmt(y.replies)+' رد / '+fmt(y.chats.size)+' شات</span>').join(' ')+'</td></tr>';
       }).join('')+'</tbody></table>'
-    :'<div class="empty">'+(state.todayReplyDetails.length||state.todaySubjects.length?'لا توجد نتائج مطابقة للفلاتر الحالية.':'ارفعي ملف ردود الموظفين وسجل رسائل الطلاب لعرض مقارنة المواد.')+'</div>';
+    :'<div class="empty">'+(todayReplyDetails.length||todaySubjects.length?'لا توجد نتائج مطابقة للفلاتر الحالية.':'ارفعي ملف ردود الموظفين وسجل رسائل الطلاب لعرض مقارنة المواد.')+'</div>';
 
   $('todayChatCountLabel').textContent=fmt(replyRows.length)+' رد';
   $('todayChatLogsTable').innerHTML=replyRows.length
@@ -384,7 +405,7 @@ function renderToday(){
     ?'<table><thead><tr><th>الموظف</th><th>رقم الموظف</th><th>رقم الشات</th><th>الصف الدراسي</th><th>المادة</th><th>رسالة الطالب</th><th>أول رد بشري</th><th>زمن الانتظار</th><th>فتح</th></tr></thead><tbody>'+
       responseRows.slice().sort((a,b)=>b.minutes-a.minutes).slice(0,1000).map(x=>'<tr><td><b>'+safe(x.employeeName)+'</b></td><td class="num">'+safe(x.employeeId)+'</td><td class="num">'+safe(x.chatId)+'</td><td>'+safe(x.grade)+'</td><td>'+safe(x.subjectName)+'</td><td>'+cairoDateTime(x.studentAt)+'</td><td>'+cairoDateTime(x.answerAt)+'</td><td class="num"><b>'+responseTimeLabel(x.minutes)+'</b></td><td><a class="link" target="_blank" rel="noopener" href="https://elkheta.org/admin/ask-teacher-answer?conversation='+encodeURIComponent(x.chatId)+'">فتح الشات</a></td></tr>').join('')+
       '</tbody></table>'+(responseRows.length>1000?'<div class="status">يتم عرض أول 1000 شات من '+fmt(responseRows.length)+' شات مطابق.</div>':'')
-    :'<div class="empty">'+(state.todayResponseDetails.length?'لا توجد أزمنة رد مطابقة للفلاتر الحالية.':'لم يتم تحميل تفاصيل زمن الرد.')+'</div>';
+    :'<div class="empty">'+(todayResponseDetails.length?'لا توجد أزمنة رد مطابقة للفلاتر الحالية.':'لم يتم تحميل تفاصيل زمن الرد.')+'</div>';
   renderHourlyIncoming();
 }
 function renderHourlyIncoming(){
@@ -724,6 +745,7 @@ async function loadGoogleSheetData(){
   }
   toast('تم تحديث الداشبورد من Google Sheets.');
 }
+$('todayReportDate').addEventListener('change',()=>{state.todayDate=$('todayReportDate').value;renderToday();});
 $('sheetSyncBtn').addEventListener('click',()=>loadGoogleSheetData().catch(e=>{console.error(e);toast(e.message||'تعذر تحميل Google Sheets');$('uploadStatus').textContent='❌ '+(e.message||'تعذر تحميل البيانات');}));
 
 $('importBtn').addEventListener('click',()=>importSelected().catch(e=>{console.error(e);$('uploadStatus').textContent='❌ '+(e.message||'تعذر استيراد البيانات');toast(e.message||'تعذر استيراد البيانات')}));
