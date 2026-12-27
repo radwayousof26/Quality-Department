@@ -326,7 +326,7 @@ function renderToday(){
   $('closeoutAllRemaining').textContent='إجمالي المتبقي المفتوح: '+fmt(ca.openTotal||0);
   $('closeoutOlderBacklog').textContent='متبقي من أيام سابقة: '+fmt(old.total||0);
   const range=closeout?.remainingTimeRange||{};
-  $('closeoutTimeRange').textContent=closeout?(range.firstTime&&range.lastTime?range.firstTime+' إلى '+range.lastTime:'لا توجد شاتات متبقية من وارد هذا اليوم'):'—';
+  $('closeoutTimeRange').textContent=closeout?(range.firstTime&&range.lastTime?range.firstTime+' إلى '+range.lastTime:'لا توجد شاتات متبقية بحالتي Pending أو Reopened'):'—';
   $('closeoutTimeDescription').textContent=closeout
     ?'النطاق من أقدم created_at إلى أحدث created_at لكل الشاتات المفتوحة Pending وReopened وقت اللقطة، ويشمل الأيام السابقة. كل الأوقات بتوقيت القاهرة. تاريخ التقرير: '+selectedDate+'.'
     :'شغّل كود اليوم عند الإغلاق ثم ارفعي ملف JSON الناتج أو حمّلي أرشيف Google Sheets.';
