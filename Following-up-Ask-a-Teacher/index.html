@@ -93,7 +93,7 @@
   </div>
   <div class="uploadfoot">
     <div class="status" id="todayUploadStatus">بعد تشغيل الكود وتنزيل ملف JSON، اختاري الملف هنا واضغطي عرض أداء اليوم.</div>
-    <div class="actions"><button class="btn" id="clearTodayBtn">مسح اختيارات اليوم</button><button class="btn main" id="importTodayBtn">✅ عرض أداء اليوم</button></div>
+    <div class="actions"><button class="btn" id="clearTodayBtn">مسح اختيارات اليوم</button><button class="btn main" id="importTodayBtn">✅ عرض أداء اليوم</button><button class="btn" id="saveTodayToSheetsBtn">☁️ حفظ في Google Sheets</button></div>
   </div>
   <details class="advanced-filters"><summary>🔎 الفلاتر والبحث المتقدم</summary>
   <div class="filters today-filters">
@@ -222,7 +222,7 @@
 </main><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US').format(Number(n)||0);
-const state={daily:[],summary:[],details:[],files:{},todayEmployees:[],todayStatuses:[],todaySubjects:[],hourlyIncomingChats:[],weeklyReport:[],todayResponseDetails:[],todayReplyDetails:[],hourlyStudentMessages:[],backlogCloseout:null,dailyCloseoutArchive:[],dailyCloseoutChatsArchive:[],todayDate:''};
+const state={daily:[],summary:[],details:[],files:{},todayEmployees:[],todayStatuses:[],todaySubjects:[],hourlyIncomingChats:[],weeklyReport:[],todayResponseDetails:[],todayReplyDetails:[],hourlyStudentMessages:[],backlogCloseout:null,dailyCloseoutArchive:[],dailyCloseoutChatsArchive:[],pendingDailyBundle:null,todayDate:''};
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
 function csvParse(input){
   let text=String(input??"");
@@ -541,6 +541,7 @@ async function importTodaySelected(){
     if(bundleFile.size>100*1024*1024)throw Error('ملف اليوم الموحد أكبر من 100 ميجابايت.');
     const bundle=JSON.parse(await bundleFile.text());
     if(bundle.format!=='ask_teacher_daily_v1'||!Array.isArray(bundle.employees)||!Array.isArray(bundle.statuses)||!Array.isArray(bundle.subjects)||!Array.isArray(bundle.responseDetails)||!Array.isArray(bundle.replyDetails)||!Array.isArray(bundle.hourlyIncomingChats)||!Array.isArray(bundle.hourlyStudentMessages))throw Error('هذا ليس ملف تقرير اليوم الموحد أو أن بعض الجداول ناقصة.');
+    state.pendingDailyBundle=bundle;
     state.backlogCloseout=bundle.backlogCloseout||null;
     if(state.backlogCloseout){
       state.dailyCloseoutArchive=state.dailyCloseoutArchive.filter(x=>String(x.date)!==String(state.backlogCloseout.date)).concat([{
@@ -779,6 +780,109 @@ function exportView(){if(!$('dailyView').classList.contains('hidden')){const d=$
 
 // مزامنة تقارير Ask a Teacher من Google Sheets عبر Google Apps Script JSONP.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxslS4u4xCnhKn-gSHnzDR0n9cPrqzhOzPMui_a5T5kftISHj4K7Mwy4ddD3vLGZL2hIg/exec';
+async function saveDailyBundleToGoogleSheets(bundle){
+  const endpoint=String(GOOGLE_SHEETS_WEB_APP_URL||'').trim();
+  if(!endpoint)throw new Error('رابط Google Apps Script غير مضبوط.');
+  let token=localStorage.getItem('askTeacherSheetsAccessToken')||'';
+  if(!token){
+    token=(prompt('أدخلي رمز الحماية الحالي الخاص بـ Google Sheets:')||'').trim();
+    if(!token)throw new Error('لم يتم إدخال رمز الحماية.');
+    localStorage.setItem('askTeacherSheetsAccessToken',token);
+  }
+  const date=String(bundle.date||'');
+  const runId='manual-'+date+'-'+String(bundle.generatedAt||Date.now());
+  const runLog={
+    runId,
+    reportType:'daily',
+    periodKey:'manual-daily:'+date+':'+String(bundle.generatedAt||Date.now()),
+    today:date,
+    generatedAt:String(bundle.generatedAt||new Date().toISOString()),
+    periodStart:date,
+    periodEnd:date,
+    conversationsChecked:Number(bundle.runLog?.conversationsChecked)||0,
+    failedConversations:Number(bundle.runLog?.failedConversations)||0
+  };
+  const employees=bundle.employees||[];
+  const data={
+    daily:employees.map(x=>({
+      date:String(x.date||date),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),
+      chats:Number(x.chats)||0,replies:Number(x.replies)||0
+    })),
+    summary:[],
+    details:[],
+    todayEmployees:employees.map(x=>({
+      date:String(x.date||date),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),
+      chats:Number(x.chats)||0,replies:Number(x.replies)||0,measuredChats:Number(x.measuredChats)||0,
+      avgResponseMinutes:x.avgResponseMinutes===''?'':Number(x.avgResponseMinutes)||0,
+      medianResponseMinutes:x.medianResponseMinutes===''?'':Number(x.medianResponseMinutes)||0,
+      totalResponseMinutes:Number(x.totalResponseMinutes)||0
+    })),
+    todayStatuses:(bundle.statuses||[]),
+    todaySubjects:(bundle.subjects||[]),
+    hourlyIncomingChats:(bundle.hourlyIncomingChats||[]),
+    hourlyStudentMessages:(bundle.hourlyStudentMessages||[]),
+    todayResponseDetails:(bundle.responseDetails||[]),
+    todayReplyDetails:(bundle.replyDetails||[]),
+    weeklyReport:[],
+    backlogCloseout:bundle.backlogCloseout||null,
+    runLog
+  };
+  const envelope=JSON.stringify({token,data});
+  return new Promise((resolve,reject)=>{
+    const frameName='askTeacherSaveFrame_'+Date.now();
+    const iframe=document.createElement('iframe');
+    iframe.name=frameName;
+    iframe.style.display='none';
+    const form=document.createElement('form');
+    form.method='POST';
+    form.action=endpoint.split('?')[0];
+    form.target=frameName;
+    form.style.display='none';
+    const input=document.createElement('input');
+    input.type='hidden';input.name='payload';input.value=envelope;
+    form.appendChild(input);
+    let finished=false;
+    const cleanup=()=>{
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      window.removeEventListener('message',onMessage);
+      form.remove();iframe.remove();
+    };
+    const onMessage=event=>{
+      if(event.source!==iframe.contentWindow)return;
+      let result=event.data;
+      if(typeof result==='string'){try{result=JSON.parse(result)}catch(_){return}}
+      if(!result||result.runId!==runId)return;
+      cleanup();
+      if(result.ok)resolve(result);
+      else reject(new Error(result.message||'تعذر حفظ التقرير في Google Sheets.'));
+    };
+    const timer=setTimeout(()=>{cleanup();reject(new Error('لم يصل تأكيد الحفظ من Google Sheets. راجعي نشر Apps Script ثم أعيدي المحاولة.'))},45000);
+    window.addEventListener('message',onMessage);
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+    form.submit();
+  });
+}
+$('saveTodayToSheetsBtn').addEventListener('click',async()=>{
+  const bundle=state.pendingDailyBundle;
+  if(!bundle){toast('حمّلي ملف تقرير اليوم أولًا.');return}
+  const btn=$('saveTodayToSheetsBtn');
+  btn.disabled=true;btn.textContent='جارٍ الحفظ...';
+  $('todayUploadStatus').textContent='يتم حفظ تقرير '+bundle.date+' وأرشفة الشاتات المتبقية في Google Sheets...';
+  try{
+    const result=await saveDailyBundleToGoogleSheets(bundle);
+    $('todayUploadStatus').textContent='تم حفظ تقرير '+bundle.date+' في Google Sheets. '+(result.duplicate?'التقرير محفوظ بالفعل.':'تمت إضافة لقطة الإغلاق وقائمة الشاتات المتبقية للأرشيف.');
+    toast('تم حفظ التقرير اليومي في Google Sheets.');
+    await loadGoogleSheetData();
+  }catch(error){
+    $('todayUploadStatus').textContent='تعذر حفظ التقرير: '+(error.message||String(error));
+    toast(error.message||'تعذر الحفظ.');
+  }finally{
+    btn.disabled=false;btn.textContent='☁️ حفظ في Google Sheets';
+  }
+});
 async function loadGoogleSheetData(){
   let endpoint = GOOGLE_SHEETS_WEB_APP_URL || localStorage.getItem('askTeacherSheetsWebAppUrl') || '';
   if(!endpoint){
@@ -863,7 +967,7 @@ $('importWeeklyBtn').addEventListener('click',()=>importWeeklyBundle().catch(e=>
 $('weeklyDayFilter').addEventListener('change',renderWeeklyReport);
 $('weeklySubjectFilter').addEventListener('change',renderWeeklyReport);
 $('clearWeeklyBtn').addEventListener('click',()=>{$('weeklyBundleFile').value='';$('weeklyBundleName').textContent='لم يتم اختيار الملف';state.weeklyReport=[];$('weeklyPeriodLabel').textContent='لم يتم تحميل التقرير';$('weeklyNewTotal').textContent='—';$('weeklyReopenedTotal').textContent='—';$('weeklySubjectsTotal').textContent='—';$('weeklyUploadStatus').textContent='تم مسح الملف.';renderWeeklyReport()});
-$('clearTodayBtn').addEventListener('click',()=>{$('todayBundleFile').value='';$('todayBundleName').textContent='لم يتم اختيار الملف';state.todayEmployees=[];state.todayStatuses=[];state.todaySubjects=[];state.hourlyIncomingChats=[];state.hourlyStudentMessages=[];state.todayResponseDetails=[];state.todayReplyDetails=[];state.todayDate='';state.backlogCloseout=null;state.dailyCloseoutArchive=[];state.dailyCloseoutChatsArchive=[];['todayEmployeeFile','todayStatusFile','todaySubjectFile','todayResponseFile','todayReplyFile'].forEach(id=>$(id).value='');['todayEmployeeName','todayStatusName','todaySubjectName','todayResponseName','todayReplyName'].forEach(id=>$(id).textContent='لم يتم اختيار الملف');$('todayEmployeeFilter').value='all';$('todayChatFilter').value='';$('todaySubjectFilter').value='all';$('todayResponseTimeFilter').value='all';$('todayUploadStatus').textContent='تم مسح اختيارات ملفات اليوم.';renderToday()});
+$('clearTodayBtn').addEventListener('click',()=>{$('todayBundleFile').value='';$('todayBundleName').textContent='لم يتم اختيار الملف';state.todayEmployees=[];state.todayStatuses=[];state.todaySubjects=[];state.hourlyIncomingChats=[];state.hourlyStudentMessages=[];state.todayResponseDetails=[];state.todayReplyDetails=[];state.todayDate='';state.backlogCloseout=null;state.dailyCloseoutArchive=[];state.dailyCloseoutChatsArchive=[];state.pendingDailyBundle=null;['todayEmployeeFile','todayStatusFile','todaySubjectFile','todayResponseFile','todayReplyFile'].forEach(id=>$(id).value='');['todayEmployeeName','todayStatusName','todaySubjectName','todayResponseName','todayReplyName'].forEach(id=>$(id).textContent='لم يتم اختيار الملف');$('todayEmployeeFilter').value='all';$('todayChatFilter').value='';$('todaySubjectFilter').value='all';$('todayResponseTimeFilter').value='all';$('todayUploadStatus').textContent='تم مسح اختيارات ملفات اليوم.';renderToday()});
 ['todayEmployeeFile','todayStatusFile','todaySubjectFile','todayResponseFile','todayReplyFile'].forEach(id=>$(id).addEventListener('change',()=>{const file=$(id).files[0];if(file){const nameId={todayEmployeeFile:'todayEmployeeName',todayStatusFile:'todayStatusName',todaySubjectFile:'todaySubjectName',todayResponseFile:'todayResponseName',todayReplyFile:'todayReplyName'}[id];$(nameId).textContent='📎 '+file.name}}));
 $('todayEmployeeFilter').addEventListener('change',renderToday);
 $('todayChatFilter').addEventListener('input',renderToday);
