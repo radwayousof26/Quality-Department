@@ -937,8 +937,17 @@ async function loadGoogleSheetData(){
   state.hourlyIncomingChats=(payload.hourlyIncomingChats||[]).map(x=>({date:String(x.date||''),hour:Number(x.hour),grade:String(x.grade||'غير محدد'),subjectId:String(x.subjectId||''),subjectName:String(x.subjectName||'غير محددة'),chats:Number(x.chats)||0}));
   state.hourlyStudentMessages=(payload.hourlyStudentMessages||[]).map(x=>({...x,date:String(x.date||''),hour:Number(x.hour),grade:String(x.grade||'غير محدد'),subjectId:String(x.subjectId||''),subjectName:String(x.subjectName||'غير محددة'),messages:Number(x.messages)||0}));
   state.dailyCloseoutArchive=(payload.dailyCloseout||[]).map(x=>({
-    date:String(x.date||''),snapshotAt:String(x.snapshotAt||''),snapshotFinishedAt:String(x.snapshotFinishedAt||''),receivedOnDay:x.receivedOnDay||{},
-    statusCountsAll:x.statusCountsAll||{},olderBacklog:x.olderBacklog||{},remainingTimeRange:x.remainingTimeRange||{}
+    date:String(x.date||''),snapshotAt:String(x.snapshotAt||''),snapshotFinishedAt:String(x.snapshotFinishedAt||''),
+    receivedOnDay:{
+      total:Number(x.receivedTotal)||0,pending:Number(x.pending)||0,reopened:Number(x.reopened)||0,
+      answered:Number(x.answered)||0,resolved:Number(x.resolved)||0,closed:Number(x.closed)||0,remaining:Number(x.remaining)||0
+    },
+    statusCountsAll:{pending:Number(x.allPending)||0,reopened:Number(x.allReopened)||0,openTotal:Number(x.allOpen)||0},
+    olderBacklog:{total:Number(x.olderTotal)||0,pending:Number(x.olderPending)||0,reopened:Number(x.olderReopened)||0},
+    remainingTimeRange:{
+      firstCreatedAt:String(x.firstCreatedAt||''),lastCreatedAt:String(x.lastCreatedAt||''),
+      firstTime:String(x.firstTime||''),lastTime:String(x.lastTime||'')
+    }
   }));
   state.dailyCloseoutChatsArchive=(payload.dailyCloseoutChats||[]).map(x=>({...x,date:String(x.date||'')}));
   state.todayResponseDetails=(payload.todayResponseDetails||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),chatId:String(x.chatId||''),grade:String(x.grade||'غير محدد'),subjectName:String(x.subjectName||'غير محددة'),studentAt:String(x.studentAt||''),answerAt:String(x.answerAt||''),minutes:Number(x.minutes)||0}));
