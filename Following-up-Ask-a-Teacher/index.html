@@ -129,8 +129,12 @@
       <div class="kpi"><span class="sym">📥</span><label>المتبقي من شاتات اليوم</label><strong id="closeoutRemaining">—</strong></div>
     </div>
     <div class="chips" style="margin:12px 0">
+      <span class="chip" id="closeoutTodayTotal">إجمالي الوارد في اليوم: —</span>
+      <span class="chip" id="closeoutAnswered">Answered: —</span>
+      <span class="chip" id="closeoutResolved">Resolved: —</span>
       <span class="chip" id="closeoutAllPending">كل Pending وقت السحب: —</span>
       <span class="chip" id="closeoutAllReopened">كل Reopened وقت السحب: —</span>
+      <span class="chip" id="closeoutAllRemaining">إجمالي المتبقي المفتوح: —</span>
       <span class="chip" id="closeoutOlderBacklog">متبقي من أيام سابقة: —</span>
     </div>
     <div class="panel" style="box-shadow:none;margin:12px 0">
@@ -314,8 +318,12 @@ function renderToday(){
   $('closeoutReopened').textContent=closeout?fmt(cc.reopened):'—';
   $('closeoutClosed').textContent=closeout?fmt(cc.closed):'—';
   $('closeoutRemaining').textContent=closeout?fmt(cc.remaining):'—';
+  $('closeoutTodayTotal').textContent='إجمالي الوارد في اليوم: '+fmt(cc.total||0);
+  $('closeoutAnswered').textContent='Answered: '+fmt(cc.answered||0);
+  $('closeoutResolved').textContent='Resolved: '+fmt(cc.resolved||0);
   $('closeoutAllPending').textContent='كل Pending وقت السحب: '+fmt(ca.pending||0);
   $('closeoutAllReopened').textContent='كل Reopened وقت السحب: '+fmt(ca.reopened||0);
+  $('closeoutAllRemaining').textContent='إجمالي المتبقي المفتوح: '+fmt(ca.openTotal||0);
   $('closeoutOlderBacklog').textContent='متبقي من أيام سابقة: '+fmt(old.total||0);
   const range=closeout?.remainingTimeRange||{};
   $('closeoutTimeRange').textContent=closeout?(range.firstTime&&range.lastTime?range.firstTime+' إلى '+range.lastTime:'لا توجد شاتات متبقية من وارد هذا اليوم'):'—';
