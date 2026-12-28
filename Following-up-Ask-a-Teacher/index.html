@@ -879,9 +879,32 @@ async function saveDailyBundleToGoogleSheets(bundle){
   };
   return submitReportToGoogleSheets(data,runId);
 }
+function getGoogleSheetsRunStatus(endpoint,periodKey){
+  const base=String(endpoint||'').split('?')[0];
+  return new Promise((resolve,reject)=>{
+    const callback='__askTeacherRunStatus_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+    const script=document.createElement('script');
+    let done=false;
+    const finish=(fn,value)=>{
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+      fn(value);
+    };
+    const timer=setTimeout(()=>finish(reject,new Error('لم يصل ردّ خدمة التحقق من سجل الحفظ.')),15000);
+    window[callback]=result=>finish(resolve,result);
+    script.onerror=()=>finish(reject,new Error('تعذر الوصول إلى سجل الحفظ في Google Sheets.'));
+    script.src=base+'?action=status&periodKey='+encodeURIComponent(periodKey)+'&callback='+encodeURIComponent(callback)+'&_='+Date.now();
+    document.head.appendChild(script);
+  });
+}
 function submitReportToGoogleSheets(data,runId){
   const endpoint=String(GOOGLE_SHEETS_WEB_APP_URL||'').trim();
   if(!endpoint)throw new Error('رابط Google Apps Script غير مضبوط.');
+  const periodKey=String(data?.runLog?.periodKey||'');
+  if(!periodKey)throw new Error('بيانات الحفظ لا تحتوي على رقم عملية فريد.');
   const envelope=JSON.stringify({data});
   return new Promise((resolve,reject)=>{
     const frameName='askTeacherSaveFrame_'+Date.now();
@@ -896,32 +919,62 @@ function submitReportToGoogleSheets(data,runId){
     const input=document.createElement('input');
     input.type='hidden';input.name='payload';input.value=envelope;
     form.appendChild(input);
-    let finished=false;
+    let finished=false,pollTimer=null,timeoutTimer=null,polling=false;
     const cleanup=()=>{
       if(finished)return;
       finished=true;
-      clearTimeout(timer);
+      clearTimeout(pollTimer);
+      clearTimeout(timeoutTimer);
       window.removeEventListener('message',onMessage);
       form.remove();iframe.remove();
     };
+    const succeed=result=>{cleanup();resolve(result||{ok:true,runId});};
+    const fail=error=>{cleanup();reject(error instanceof Error?error:new Error(String(error)));};
     const onMessage=event=>{
-      // Google Apps Script may serve the HtmlService response through a
-      // redirected/sandboxed frame. Match the unique runId instead of requiring
-      // an exact WindowProxy identity, which can suppress a valid confirmation.
+      // The unique runId is the acknowledgement key. Do not depend on the
+      // iframe's WindowProxy identity after Google's cross-domain redirect.
       let result=event.data;
       if(typeof result==='string'){try{result=JSON.parse(result)}catch(_){return}}
       if(!result||result.runId!==runId)return;
-      cleanup();
-      if(result.ok)resolve(result);
-      else reject(new Error(result.message||'تعذر حفظ التقرير في Google Sheets.'));
+      if(result.ok)succeed(result);
+      else fail(new Error(result.message||'رفض Apps Script حفظ التقرير.'));
     };
-    const timer=setTimeout(()=>{cleanup();reject(new Error('انتهت مهلة تأكيد الحفظ بعد 3 دقائق. قد تكون بيانات هذه العملية وصلت إلى الشيت بالفعل؛ أعد المحاولة بنفس الملف، وسيمنع سجل العمليات تكرار الأيام المكتملة.'))},180000);
+    async function pollStatus(){
+      if(finished||polling)return;
+      polling=true;
+      try{
+        const status=await getGoogleSheetsRunStatus(endpoint,periodKey);
+        if(finished)return;
+        if(status&&status.ok===false&&/unknown action/i.test(String(status.message||''))){
+          fail(new Error('تحديث Apps Script مطلوب لتأكيد الحفظ. افتح مشروع Ask a Teacher والصق ملف AskTeacher_AppsScript_GoogleAuth_v1.4.1_STATUS.gs ثم انشر إصدارًا جديدًا من Web App.'));
+          return;
+        }
+        if(status&&status.ok&&status.status==='completed'){
+          succeed({ok:true,runId,duplicate:String(status.run?.runId||'')!==String(runId),confirmedBy:'sheet-run-ledger'});
+          return;
+        }
+        if(status&&status.ok&&status.status==='failed'){
+          fail(new Error('سجل Google Sheets يوضح أن عملية الحفظ فشلت. راجع سجل العمليات في الشيت، ثم أعد المحاولة بعد معالجة السبب.'));
+          return;
+        }
+      }catch(error){
+        // The iframe response remains a second confirmation path. Retry
+        // transient JSONP/auth/network failures until the overall deadline.
+        if(/تحديث Apps Script مطلوب/.test(String(error.message||''))){fail(error);return;}
+      }finally{polling=false;}
+      if(!finished)pollTimer=setTimeout(pollStatus,3500);
+    }
+    timeoutTimer=setTimeout(()=>{
+      fail(new Error('لم تظهر حالة مكتملة في سجل Google Sheets بعد 5 دقائق ونصف. لا تحذف أي بيانات؛ افحص ورقة AutomationRuns، وأعد المحاولة بنفس الملف بعد تحديث Apps Script.'));
+    },330000);
     window.addEventListener('message',onMessage);
     document.body.appendChild(iframe);
     document.body.appendChild(form);
     form.submit();
+    pollTimer=setTimeout(pollStatus,2500);
   });
 }
+
 function saveMonthlyArchiveToGoogleSheets(bundle){
   const from=String(bundle.period?.from||'');
   const to=String(bundle.period?.to||'');
