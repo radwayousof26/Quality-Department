@@ -787,16 +787,10 @@ function download(name,heads,rows){const q=v=>'\"'+String(v??'').replace(/\"/g,'
 function exportView(){if(!$('dailyView').classList.contains('hidden')){const d=$('day').value;const a=state.daily.filter(x=>x.date===d);download('Following_up_Daily_'+d+'.csv',['التاريخ','رقم الموظف','اسم الموظف','الشاتات الفريدة','إجمالي الردود'],a.map(x=>[x.date,x.employeeId,x.employeeName,x.chats,x.replies]))}else if(!$('summaryView').classList.contains('hidden'))download('Following_up_Period_Summary.csv',['رقم الموظف','اسم الموظف','الشاتات الفريدة طوال الفترة','مجموع الشاتات الفريدة في اليوم المحددية عبر الأيام','إجمالي الردود','أيام النشاط'],state.summary.map(x=>[x.employeeId,x.employeeName,x.uniqueChats,x.dailyChatOccurrences??x.uniqueChats,x.replies,x.activeDays]));else download('Following_up_Chat_Details.csv',['رقم الشات','التاريخ','وقت الرد UTC','رقم الموظف','رقم الرسالة','رقم السؤال'],state.details.map(x=>[x.chatId,x.date,x.time,x.employeeId,x.messageId,x.questionId]))}
 
 // مزامنة تقارير Ask a Teacher من Google Sheets عبر Google Apps Script JSONP.
-const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxslS4u4xCnhKn-gSHnzDR0n9cPrqzhOzPMui_a5T5kftISHj4K7Mwy4ddD3vLGZL2hIg/exec';
+const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwm2jt46Q7CRyUrPRIl2VMVPTHD922A0YVR7P9tgIloVinkDTLUzEz_KRedGR_nmY5Z/exec';
 async function saveDailyBundleToGoogleSheets(bundle){
   const endpoint=String(GOOGLE_SHEETS_WEB_APP_URL||'').trim();
   if(!endpoint)throw new Error('رابط Google Apps Script غير مضبوط.');
-  let token=localStorage.getItem('askTeacherSheetsAccessToken')||'';
-  if(!token){
-    token=(prompt('أدخل رمز الحماية الحالي الخاص بـ Google Sheets:')||'').trim();
-    if(!token)throw new Error('لم يتم إدخال رمز الحماية.');
-    localStorage.setItem('askTeacherSheetsAccessToken',token);
-  }
   const date=String(bundle.date||'');
   const runId='manual-'+date+'-'+String(bundle.generatedAt||Date.now());
   const runLog={
@@ -835,7 +829,8 @@ async function saveDailyBundleToGoogleSheets(bundle){
     backlogCloseout:bundle.backlogCloseout||null,
     runLog
   };
-  const envelope=JSON.stringify({token,data});
+  // Authentication and file access are enforced by the signed-in Google account.
+  const envelope=JSON.stringify({data});
   return new Promise((resolve,reject)=>{
     const frameName='askTeacherSaveFrame_'+Date.now();
     const iframe=document.createElement('iframe');
@@ -843,7 +838,7 @@ async function saveDailyBundleToGoogleSheets(bundle){
     iframe.style.display='none';
     const form=document.createElement('form');
     form.method='POST';
-    form.action=endpoint.split('?')[0];
+    form.action=endpoint;
     form.target=frameName;
     form.style.display='none';
     const input=document.createElement('input');
@@ -866,7 +861,7 @@ async function saveDailyBundleToGoogleSheets(bundle){
       if(result.ok)resolve(result);
       else reject(new Error(result.message||'تعذر حفظ التقرير في Google Sheets.'));
     };
-    const timer=setTimeout(()=>{cleanup();reject(new Error('لم يصل تأكيد الحفظ من Google Sheets. راجعي نشر Apps Script ثم أعيدي المحاولة.'))},45000);
+    const timer=setTimeout(()=>{cleanup();reject(new Error('لم يصل تأكيد الحفظ. تأكد من تسجيل الدخول بحساب Google الذي ربط ملف الأرشيف، وأن نشر Web App محدّث.'))},45000);
     window.addEventListener('message',onMessage);
     document.body.appendChild(iframe);
     document.body.appendChild(form);
@@ -892,41 +887,29 @@ $('saveTodayToSheetsBtn').addEventListener('click',async()=>{
   }
 });
 async function loadGoogleSheetData(){
-  let endpoint = GOOGLE_SHEETS_WEB_APP_URL || localStorage.getItem('askTeacherSheetsWebAppUrl') || '';
-  if(!endpoint){
-    endpoint = (prompt('الصق رابط Google Apps Script Web App الذي ينتهي بـ /exec:') || '').trim();
-    if(!endpoint)return;
-    localStorage.setItem('askTeacherSheetsWebAppUrl',endpoint);
-  }
-  endpoint = endpoint.trim();
-  let accessToken = localStorage.getItem('askTeacherSheetsAccessToken') || '';
-  if(!accessToken){
-    accessToken = (prompt('أدخل رمز الحماية الذي حفظتِه في Apps Script:') || '').trim();
-    if(!accessToken)return;
-    localStorage.setItem('askTeacherSheetsAccessToken',accessToken);
-  }
+  const endpoint=String(GOOGLE_SHEETS_WEB_APP_URL||'').trim();
+  if(!endpoint)throw new Error('رابط Google Apps Script غير مضبوط.');
   const endpointBase=endpoint.split('?')[0];
-  if(!endpoint.startsWith('https://script.google.com/macros/s/')||!endpointBase.endsWith('/exec')||/\s/.test(endpoint)){
-    throw new Error('رابط Apps Script غير صحيح. استخدمي رابط النشر الذي ينتهي بـ /exec.');
+  if(!endpoint.startsWith('https://script.google.com/macros/s/')||!endpointBase.endsWith('/exec')||/\\s/.test(endpoint)){
+    throw new Error('رابط Apps Script غير صحيح. استخدم رابط النشر الذي ينتهي بـ /exec.');
   }
   const payload = await new Promise((resolve,reject)=>{
     const callback='__askTeacherSheetCallback_'+Date.now()+'_'+Math.floor(Math.random()*100000);
     const script=document.createElement('script');
     let finished=false;
     const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();};
-    const timer=setTimeout(()=>{cleanup();reject(new Error('انتهت مهلة الاتصال بـ Google Sheets. تحققي من نشر Apps Script كرابط Web App.'));},30000);
+    const timer=setTimeout(()=>{cleanup();reject(new Error('انتهت مهلة الاتصال بـ Google Sheets. تأكد من تسجيل الدخول بحساب Google وربط ملف الأرشيف من قائمة Ask a Teacher داخل الشيت.'));},30000);
     window[callback]=data=>{cleanup();resolve(data);};
-    script.onerror=()=>{cleanup();reject(new Error('تعذر فتح رابط Google Sheets. راجعي رابط النشر وصلاحيات القراءة.'));};
-    const base=endpoint.split('?')[0];
-    script.src=base+'?action=read&token='+encodeURIComponent(accessToken)+'&callback='+encodeURIComponent(callback)+'&_='+Date.now();
+    script.onerror=()=>{cleanup();reject(new Error('تعذر تحميل بيانات Google Sheets. سجّل الدخول بحساب Google الذي ربط ملف الأرشيف، ثم أعد المحاولة.'));};
+    script.src=endpointBase+'?action=read&callback='+encodeURIComponent(callback)+'&_='+Date.now();
     document.head.appendChild(script);
   });
   if(!payload||!payload.ok){
-    if(payload?.message==='Unauthorized'){
-      localStorage.removeItem('askTeacherSheetsAccessToken');
-      throw new Error('رمز الحماية غير صحيح. اضغطي تحديث بيانات Google Sheets مرة أخرى وأدخلي الرمز الصحيح.');
+    const message=String(payload?.message||'تعذر قراءة Google Sheets.');
+    if(/اربط ملف الأرشيف|archive|permission|access|authorization|unauthorized/i.test(message)){
+      throw new Error('هذا الحساب لم يربط ملف الأرشيف بعد. افتح ملف الشيت، ثم Ask a Teacher ← ربط ملف الأرشيف المحدد، ووافق على صلاحيات الحساب.');
     }
-    throw new Error(payload?.message||'لم تصل بيانات صحيحة من Google Sheets.');
+    throw new Error(message);
   }
   state.daily=(payload.daily||[]).map(x=>({date:String(x.date||''),employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),chats:Number(x.chats)||0,replies:Number(x.replies)||0}));
   state.summary=(payload.summary||[]).map(x=>({employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||'غير معروف'),uniqueChats:Number(x.uniqueChats)||0,replies:Number(x.replies)||0,activeDays:Number(x.activeDays)||0,avgChats:Number(x.avgChats)||0,avgReplies:Number(x.avgReplies)||0,dailyChatOccurrences:Number(x.dailyChatOccurrences)||0}));
@@ -1001,5 +984,5 @@ $('copyCodeBtn').addEventListener('click',async()=>{try{await navigator.clipboar
 $('copyWeeklyCodeBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('weeklyConsoleCode').value);toast('تم نسخ كود الأسبوع. الصقيه في Console داخل elkheta.org.')}catch(e){$('weeklyConsoleCode').focus();$('weeklyConsoleCode').select();toast('حددي كود الأسبوع وانسخيه باستخدام Ctrl+C.')}});
 $('downloadWeeklyCodeBtn').addEventListener('click',()=>{const blob=new Blob([$('weeklyConsoleCode').value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Following_up_Weekly_New_and_Reopened.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)});
 $('subjectScope').addEventListener('change',renderSubjects);update();renderToday();
-if(GOOGLE_SHEETS_WEB_APP_URL||localStorage.getItem('askTeacherSheetsWebAppUrl')){setTimeout(()=>loadGoogleSheetData().catch(e=>{console.warn('Google Sheets sync:',e.message);}),700);}
+if(GOOGLE_SHEETS_WEB_APP_URL){setTimeout(()=>loadGoogleSheetData().catch(e=>{console.warn('Google Sheets sync:',e.message);$('uploadStatus').textContent='تعذر الاتصال بالأرشيف: '+e.message;}),900);}
 </script></body></html>
