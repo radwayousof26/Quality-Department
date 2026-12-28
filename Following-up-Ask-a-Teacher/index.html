@@ -877,7 +877,11 @@ async function saveDailyBundleToGoogleSheets(bundle){
     backlogCloseout:bundle.backlogCloseout||null,
     runLog
   };
-  // Authentication and file access are enforced by the signed-in Google account.
+  return submitReportToGoogleSheets(data,runId);
+}
+function submitReportToGoogleSheets(data,runId){
+  const endpoint=String(GOOGLE_SHEETS_WEB_APP_URL||'').trim();
+  if(!endpoint)throw new Error('رابط Google Apps Script غير مضبوط.');
   const envelope=JSON.stringify({data});
   return new Promise((resolve,reject)=>{
     const frameName='askTeacherSaveFrame_'+Date.now();
@@ -916,9 +920,39 @@ async function saveDailyBundleToGoogleSheets(bundle){
     form.submit();
   });
 }
+function saveMonthlyArchiveToGoogleSheets(bundle){
+  const from=String(bundle.period?.from||'');
+  const to=String(bundle.period?.to||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))throw new Error('فترة التقرير الشهري غير صحيحة.');
+  const generatedAt=String(bundle.generatedAt||new Date().toISOString());
+  const runId='manual-monthly-'+from+'-'+to+'-'+generatedAt;
+  const data={
+    daily:[],
+    summary:(bundle.summary||[]),
+    details:(bundle.details||[]).map(x=>({
+      chatId:String(x.chatId||''),subjectId:String(x.subjectId||''),subjectName:String(x.subjectName||''),
+      grade:String(x.grade||''),date:String(x.date||''),replyAt:String(x.replyAt||x.time||''),
+      employeeId:String(x.employeeId||''),employeeName:String(x.employeeName||''),
+      messageId:String(x.messageId||''),questionId:String(x.questionId||'')
+    })),
+    todayEmployees:[],todayStatuses:[],todaySubjects:[],hourlyIncomingChats:[],
+    hourlyStudentMessages:[],todayResponseDetails:[],todayReplyDetails:[],weeklyReport:[],
+    runLog:{
+      runId,reportType:'monthly',
+      periodKey:'manual-monthly:'+from+':'+to+':'+generatedAt,
+      generatedAt,periodStart:from,periodEnd:to,
+      conversationsChecked:Number(bundle.runLog?.conversationsChecked)||0,
+      failedConversations:Number(bundle.runLog?.failedConversations)||0,
+      employees:(bundle.summary||[]).length
+    }
+  };
+  return submitReportToGoogleSheets(data,runId);
+}
 async function saveMonthlyBundleToGoogleSheets(bundle,onProgress){
   if(!bundle||bundle.format!=='ask_teacher_monthly_daily_v3'&&bundle.format!=='ask_teacher_monthly_daily_v2'||!Array.isArray(bundle.dailyReports))throw new Error('ملف الشهر لا يحتوي على تقارير يومية صالحة.');
   const days=bundle.dailyReports;
+  const monthlyResult=await saveMonthlyArchiveToGoogleSheets(bundle);
+  if(typeof onProgress==='function')onProgress({stage:'monthly',current:0,total:days.length,date:'ملخص الشهر وتفاصيل الردود',duplicate:!!monthlyResult.duplicate});
   let saved=0,duplicates=0;
   for(let index=0;index<days.length;index++){
     const day=days[index];
@@ -939,9 +973,9 @@ async function saveMonthlyBundleToGoogleSheets(bundle,onProgress){
     const result=await saveDailyBundleToGoogleSheets(dayBundle);
     saved++;
     if(result.duplicate)duplicates++;
-    if(typeof onProgress==='function')onProgress({current:index+1,total:days.length,date:dayBundle.date,duplicate:!!result.duplicate});
+    if(typeof onProgress==='function')onProgress({stage:'day',current:index+1,total:days.length,date:dayBundle.date,duplicate:!!result.duplicate});
   }
-  return {saved,duplicates,total:days.length};
+  return {saved,duplicates,total:days.length,monthlyDuplicate:!!monthlyResult.duplicate,monthlyDetails:(bundle.details||[]).length,monthlyEmployees:(bundle.summary||[]).length};
 }
 $('saveMonthlyToSheetsBtn').addEventListener('click',async()=>{
   const bundle=state.pendingMonthlyBundle;
@@ -951,10 +985,12 @@ $('saveMonthlyToSheetsBtn').addEventListener('click',async()=>{
   $('uploadStatus').textContent='يتم حفظ تقارير الشهر يومًا بعد يوم في Google Sheets...';
   try{
     const result=await saveMonthlyBundleToGoogleSheets(bundle,progress=>{
-      $('uploadStatus').textContent='تمت معالجة '+fmt(progress.current)+' من '+fmt(progress.total)+' يومًا — '+progress.date+(progress.duplicate?' (محفوظ مسبقًا)':' محفوظ الآن')+'.';
+      $('uploadStatus').textContent=progress.stage==='monthly'
+        ?'تم '+(progress.duplicate?'التأكد من وجود':'حفظ')+' ملخص الشهر وتفاصيل '+fmt(bundle.details?.length||0)+' ردًا؛ جارٍ حفظ الأيام...'
+        :'تمت معالجة '+fmt(progress.current)+' من '+fmt(progress.total)+' يومًا — '+progress.date+(progress.duplicate?' (محفوظ مسبقًا)':' محفوظ الآن')+'.';
     });
     await loadGoogleSheetData();
-    $('uploadStatus').textContent='اكتمل حفظ '+fmt(result.total)+' تقريرًا يوميًا في Google Sheets. '+fmt(result.duplicates)+' يومًا كان محفوظًا بالفعل.';
+    $('uploadStatus').textContent='اكتمل حفظ ملخص الشهر ('+fmt(result.monthlyEmployees)+' موظفًا و'+fmt(result.monthlyDetails)+' ردًا تفصيليًا) و'+fmt(result.total)+' تقريرًا يوميًا في Google Sheets. '+fmt(result.duplicates)+' يومًا كان محفوظًا بالفعل.';
     toast('تم حفظ تقارير الشهر اليومية في Google Sheets.');
   }catch(error){
     $('uploadStatus').textContent='توقف الحفظ: '+(error.message||String(error))+' يمكنك إعادة الضغط؛ الأيام التي حُفظت بالفعل لن تتكرر.';
