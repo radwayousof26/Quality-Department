@@ -848,6 +848,7 @@ body.admin-user .admin-only { display: inline-flex !important; }
   <button id="reportsNav" onclick="switchPage('reports')">News & Meetings</button>
   <button id="ecqNav" onclick="switchPage('ecq')">ECQ Man Power Dashboard</button>
   <button id="teacherReportsNav" onclick="switchPage('teacherReports')">Teacher's Reports Per Lecture</button>
+  <button id="teachersPlansNav" onclick="switchPage('teachersPlans')">Teachers Plans Dashboard</button>
   <button id="ecqReportBuilderNav" onclick="switchPage('ecqReportBuilder')">ECQ Report Builder - Elkheta</button>
 </nav>
 
@@ -1035,6 +1036,22 @@ body.admin-user .admin-only { display: inline-flex !important; }
       id="teacherReportsFrame"
       src="https://mohamedeldawy.github.io/Teacher-s-Reports-Dashboard/"
       title="Teacher's Reports Per Lecture"
+      loading="lazy"
+      style="display:block;width:100%;height:calc(100vh - 190px);min-height:650px;border:1px solid var(--border);border-radius:14px;background:#fff"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen>
+    </iframe>
+  </section>
+
+  <section id="teachersPlansPage" class="page workspace-page">
+    <div class="page-header">
+      <div><h1>Teachers Plans Dashboard</h1><p class="muted">لوحة متابعة بلانات الترم للمعلمين.</p></div>
+      <a href="https://radwayousof26.github.io/elkheta-teachers-dashboard/open.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="btn secondary" style="text-decoration:none">فتح في نافذة جديدة ↗</a>
+    </div>
+    <iframe
+      id="teachersPlansFrame"
+      src="https://radwayousof26.github.io/elkheta-teachers-dashboard/open.html?utm_source=chatgpt.com"
+      title="Teachers Plans Dashboard"
       loading="lazy"
       style="display:block;width:100%;height:calc(100vh - 190px);min-height:650px;border:1px solid var(--border);border-radius:14px;background:#fff"
       referrerpolicy="strict-origin-when-cross-origin"
@@ -1392,7 +1409,7 @@ async function showAuthenticatedApp() {
     renderTeachers();
     renderProblems();
     const savedPage = localStorage.getItem("quality-department-active-page");
-    switchPage(["system", "teachers", "updates", "ecq", "teacherReports", "reports"].includes(savedPage) ? savedPage : "teachers");
+    switchPage(["system", "teachers", "updates", "ecq", "teacherReports", "teachersPlans", "reports", "ecqReportBuilder"].includes(savedPage) ? savedPage : "teachers");
     document.body.classList.add("app-ready");
     await loadWorkspaceItems();
   } catch (error) {
@@ -1667,28 +1684,31 @@ function refreshEmbeddedDashboard(page) {
   const dashboardUrls = {
     updates: "https://radwayousof26.github.io/Quality-Guidlines/",
     ecq: "https://mohamedeldawy.github.io/ECQ-Man-Power/",
-    teacherReports: "https://mohamedeldawy.github.io/Teacher-s-Reports-Dashboard/"
+    teacherReports: "https://mohamedeldawy.github.io/Teacher-s-Reports-Dashboard/",
+    teachersPlans: "https://radwayousof26.github.io/elkheta-teachers-dashboard/open.html?utm_source=chatgpt.com"
   };
   const frameIds = {
     updates: "qualityGuidelinesFrame",
     ecq: "ecqDashboardFrame",
-    teacherReports: "teacherReportsFrame"
+    teacherReports: "teacherReportsFrame",
+    teachersPlans: "teachersPlansFrame"
   };
   const url = dashboardUrls[page];
   const frame = document.getElementById(frameIds[page]);
-  if (url && frame) frame.src = url + "?refresh=" + Date.now();
+  if (url && frame) frame.src = url + (url.includes("?") ? "&" : "?") + "refresh=" + Date.now();
 }
 
 function switchPage(page) {
-  const allowed = ["teachers", "system", "updates", "ecq", "teacherReports", "reports", "ecqReportBuilder"];
+  const allowed = ["teachers", "system", "updates", "ecq", "teacherReports", "teachersPlans", "reports", "ecqReportBuilder"];
   const selectedPage = allowed.includes(page) ? page : "teachers";
   const isIssues = selectedPage === "teachers" || selectedPage === "system";
-  if (["updates", "ecq", "teacherReports"].includes(selectedPage)) refreshEmbeddedDashboard(selectedPage);
+  if (["updates", "ecq", "teacherReports", "teachersPlans"].includes(selectedPage)) refreshEmbeddedDashboard(selectedPage);
   $("teachersPage").classList.toggle("active", selectedPage === "teachers");
   $("systemPage").classList.toggle("active", selectedPage === "system");
   $("updatesPage").classList.toggle("active", selectedPage === "updates");
   $("ecqPage").classList.toggle("active", selectedPage === "ecq");
   $("teacherReportsPage").classList.toggle("active", selectedPage === "teacherReports");
+  $("teachersPlansPage").classList.toggle("active", selectedPage === "teachersPlans");
   $("ecqReportBuilderPage").classList.toggle("active", selectedPage === "ecqReportBuilder");
   $("reportsPage").classList.toggle("active", selectedPage === "reports");
   $("issuesSubnav").style.display = isIssues ? "flex" : "none";
@@ -1698,6 +1718,7 @@ function switchPage(page) {
   $("updatesNav").classList.toggle("active", selectedPage === "updates");
   $("ecqNav").classList.toggle("active", selectedPage === "ecq");
   $("teacherReportsNav").classList.toggle("active", selectedPage === "teacherReports");
+  $("teachersPlansNav").classList.toggle("active", selectedPage === "teachersPlans");
   $("ecqReportBuilderNav").classList.toggle("active", selectedPage === "ecqReportBuilder");
   $("reportsNav").classList.toggle("active", selectedPage === "reports");
   try { localStorage.setItem("quality-department-active-page", selectedPage); }
